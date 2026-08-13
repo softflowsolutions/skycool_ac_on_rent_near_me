@@ -26,7 +26,7 @@ const contactMethods = [
     title: 'WhatsApp',
     value: SITE_CONFIG.phone,
     href: generateWhatsAppLink(
-      'Hi Rent BigBazar! I need help with AC rentals and service.',
+      'Hi AC on Rent Near Me! I need help with AC rentals and service.',
       SITE_CONFIG.whatsapp
     ),
     description: 'Chat with us for instant help',
@@ -172,7 +172,7 @@ export default function ContactPage() {
               </p>
               <a
                 href={generateCallLink(SITE_CONFIG.phone)}
-                className="inline-flex items-center gap-2 bg-white text-highlight rounded-xl px-4 py-2.5 font-bold text-sm hover:bg-white/90 transition-colors"
+                className="inline-flex items-center gap-2 bg-white text-highlight hover:bg-brand hover:text-white rounded-xl px-4 py-2.5 font-bold text-sm transition-colors"
               >
                 <Phone className="h-4 w-4" />
                 Call Now

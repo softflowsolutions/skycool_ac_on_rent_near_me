@@ -11,7 +11,7 @@ export function CTASection() {
           Beat the Heat. Rent Today.
         </h2>
         <p className="text-gray-300 text-sm sm:text-base lg:text-lg mb-6 lg:mb-8 max-w-2xl mx-auto leading-relaxed">
-          Get your AC or Fridge delivered in 4 hours. Zero deposit, free installation, 24/7 support.
+          Get your AC or Fridge delivered in 4 hours. Zero deposit. Charges applicable on delivery and installation. 24/7 support.
         </p>
 
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -24,14 +24,14 @@ export function CTASection() {
           </Link>
           <a
             href={generateCallLink(SITE_CONFIG.phone)}
-            className="inline-flex items-center justify-center gap-2 bg-accent hover:bg-accent-dark text-brand rounded-md px-6 py-3 font-bold text-sm transition-colors"
+            className="inline-flex items-center justify-center gap-2 bg-accent hover:bg-brand hover:text-white text-brand rounded-md px-6 py-3 font-bold text-sm transition-colors"
           >
             <Phone className="h-4 w-4" />
             Call Now
           </a>
           <a
             href={generateWhatsAppLink(
-              `Hi Rent BigBazar! I'd like to know more about your AC rental plans.`,
+              `Hi AC on Rent Near Me! I'd like to know more about your AC rental plans.`,
               SITE_CONFIG.whatsapp
             )}
             target="_blank"

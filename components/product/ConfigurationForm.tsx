@@ -39,7 +39,7 @@ export function ConfigurationForm({ product }: ConfigurationFormProps) {
     { value: 12 as const, label: '12 Months' },
   ];
 
-  const whatsappMessage = `Hi Rent BigBazar Team! 🧊
+  const whatsappMessage = `Hi AC on Rent Near Me Team! 🧊
 
 I want to rent the following:
 
@@ -55,7 +55,7 @@ I want to rent the following:
 Please confirm availability and share payment details.
 
 ---
-Sent from: Rent BigBazar website`;
+Sent from: AC on Rent Near Me website`;
 
   const handleWhatsApp = () => {
     if (!agreed) {
@@ -177,14 +177,14 @@ Sent from: Rent BigBazar website`;
         <div className="grid grid-cols-2 gap-2">
           <a
             href={generateCallLink(SITE_CONFIG.phone)}
-            className="inline-flex items-center justify-center gap-2 bg-accent hover:bg-accent-dark text-brand rounded-xl px-4 py-3 font-bold text-sm shadow-md transition-all"
+            className="inline-flex items-center justify-center gap-2 bg-accent hover:bg-brand hover:text-white text-brand rounded-xl px-4 py-3 font-bold text-sm shadow-md transition-all"
           >
             <Phone className="h-4 w-4" />
             Call Now
           </a>
           <a
             href="#enquiry"
-            className="inline-flex items-center justify-center gap-2 bg-white border-2 border-sky-500 text-sky-600 hover:bg-sky-50 rounded-xl px-4 py-3 font-bold text-sm transition-all"
+            className="inline-flex items-center justify-center gap-2 bg-brand hover:bg-brand-dark text-white rounded-xl px-4 py-3 font-bold text-sm shadow-md transition-all"
           >
             <Calendar className="h-4 w-4" />
             Send Enquiry

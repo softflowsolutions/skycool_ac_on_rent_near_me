@@ -8,8 +8,8 @@ const features = [
   },
   {
     icon: Truck,
-    title: 'Free Delivery & Installation',
-    description: 'Same-day delivery in metros. Free installation included.',
+    title: 'Delivery & Installation',
+    description: 'Same-day delivery in metros. Charges applicable on delivery and installation.',
   },
   {
     icon: Shield,
@@ -42,7 +42,7 @@ export function WhyChooseUs() {
             Why Choose Us
           </p>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-3 tracking-tight">
-            Why Rent BigBazar?
+            Why AC on Rent Near Me?
           </h2>
           <p className="text-gray-600 max-w-2xl mx-auto text-sm sm:text-base">
             We make cooling simple, affordable, and hassle-free.

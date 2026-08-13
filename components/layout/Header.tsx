@@ -47,21 +47,25 @@ export function Header() {
       >
         <div className="container-app">
           <div className="flex h-20 lg:h-28 items-center justify-between gap-3">
-            {/* Logo — large enough that the embedded brand name is clearly
-                legible. The logo file already contains the wordmark so we
-                don't render the brand text separately. */}
+            {/* Logo — uses the full logo.png file as-is (A emblem + wordmark).
+                The source aspect ratio is ~750:333 (≈2.25:1). The container
+                preserves this aspect ratio so the image is never cropped. */}
             <Link
               href="/"
               className="flex items-center group"
               aria-label={`${SITE_CONFIG.name} home`}
             >
-              <div className="relative h-14 w-32 sm:h-16 sm:w-40 lg:h-24 lg:w-56 group-hover:scale-105 transition-transform">
+              <div
+                className="relative group-hover:scale-105 transition-transform"
+                style={{ aspectRatio: '750 / 333' }}
+              >
                 <Image
                   src="/images/logo/logo.png"
                   alt={SITE_CONFIG.name}
-                  fill
-                  sizes="(max-width: 640px) 128px, (max-width: 1024px) 160px, 224px"
-                  className="object-contain"
+                  width={750}
+                  height={333}
+                  sizes="(max-width: 640px) 140px, (max-width: 1024px) 200px, 260px"
+                  className="h-12 sm:h-14 lg:h-20 w-auto"
                   priority
                 />
               </div>
@@ -95,7 +99,7 @@ export function Header() {
             <div className="hidden lg:flex items-center gap-3">
               <a
                 href={generateCallLink(SITE_CONFIG.phone)}
-                className="inline-flex items-center gap-2 bg-accent hover:bg-accent-dark text-brand rounded-md px-4 py-2 text-sm font-bold transition-colors"
+                className="inline-flex items-center gap-2 bg-accent hover:bg-brand hover:text-white text-brand rounded-md px-4 py-2 text-sm font-bold transition-colors"
                 aria-label={`Call ${SITE_CONFIG.name}`}
               >
                 <Phone className="h-4 w-4" />
@@ -139,15 +143,13 @@ export function Header() {
         >
           <div className="flex h-16 items-center justify-between px-6 border-b border-gray-100">
             <div className="flex items-center gap-2">
-              <div className="relative h-9 w-9">
-                <Image
-                  src="/images/logo/logo.png"
-                  alt={SITE_CONFIG.name}
-                  fill
-                  sizes="36px"
-                  className="object-contain"
-                />
-              </div>
+              <Image
+                src="/images/logo/logo.png"
+                alt={SITE_CONFIG.name}
+                width={750}
+                height={333}
+                className="h-9 w-auto"
+              />
               <span className="font-display font-bold text-gray-900">{SITE_CONFIG.shortName}</span>
             </div>
             <button

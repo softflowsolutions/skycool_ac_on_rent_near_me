@@ -6,7 +6,7 @@ import { PopularProducts } from '@/components/sections/PopularProducts';
 import { PopularServices } from '@/components/sections/PopularServices';
 import { HowItWorks } from '@/components/sections/HowItWorks';
 import { Testimonials } from '@/components/sections/Testimonials';
-import { AppComingSoon } from '@/components/sections/AppComingSoon';
+import { PartnerWithUs } from '@/components/sections/PartnerWithUs';
 import { Stats } from '@/components/sections/Stats';
 import { FAQ } from '@/components/sections/FAQ';
 import { CTASection } from '@/components/sections/CTASection';
@@ -27,9 +27,9 @@ export default function HomePage() {
       <PopularServices services={popularServices} />
       <HowItWorks />
       <Stats />
+      <PartnerWithUs />
       <Testimonials />
       <WhyChooseUs />
-      <AppComingSoon />
       <CTASection />
       <FAQ />
     </>

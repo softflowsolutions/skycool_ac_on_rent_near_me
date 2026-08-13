@@ -95,7 +95,7 @@ const KW_CONTACT = [
 
 const KW_ABOUT = [
   'about AC on rent near me',
-  'Rent BigBazar company',
+  'AC on Rent Near Me company',
   'Pune AC rental service',
   'trusted AC rental brand',
 ];
@@ -141,27 +141,27 @@ function og(title: string, description: string): NonNullable<PageSeo['openGraph'
 export const SEO: Record<string, PageSeo> = {
   home: {
     title: `${SITE_CONFIG.name} — Rent ACs Near You from ₹599/month`,
-    description: `${SITE_CONFIG.name} — India's most trusted AC rental platform. Rent window, split, inverter, tower, cassette and ductable ACs with zero deposit and free delivery & installation. Available across Pune, Mumbai, Bangalore, Delhi NCR, Hyderabad and Chennai.`,
+    description: `${SITE_CONFIG.name} — India's most trusted AC rental platform. Rent window, split, inverter, tower, cassette and ductable ACs with zero deposit. Charges applicable on delivery and installation. Available across Pune, Mumbai, Bangalore, Delhi NCR, Hyderabad and Chennai.`,
     keywords: KW_HOME,
     alternates: { canonical: SITE_CONFIG.url },
     openGraph: og(
       `${SITE_CONFIG.name} — Rent ACs Near You from ₹599/month`,
-      `Rent ACs near you with zero deposit and free delivery. Available across Pune, Mumbai, Bangalore, Delhi NCR, Hyderabad and Chennai.`,
+      `Rent ACs near you with zero deposit. Charges applicable on delivery and installation. Available across Pune, Mumbai, Bangalore, Delhi NCR, Hyderabad and Chennai.`,
     ),
     twitter: {
       card: 'summary_large_image',
       title: `${SITE_CONFIG.name} — Rent ACs Near You`,
-      description: 'Rent ACs near you from ₹599/month. Zero deposit, free delivery.',
+      description: 'Rent ACs near you from ₹599/month. Zero deposit. Charges applicable on delivery and installation.',
     },
   },
   rent: {
     title: `Rent AC, Fridge & Home Appliances in India — ${SITE_CONFIG.name}`,
-    description: `Rent AC, fridge, washing machine, cooler, geyser, water purifier, microwave & more home appliances across India. Window, split, inverter, tower, cassette and ductable ACs on flexible monthly plans starting at ₹599/month with zero deposit and free delivery.`,
+    description: `Rent AC, fridge, washing machine, cooler, geyser, water purifier, microwave & more home appliances across India. Window, split, inverter, tower, cassette and ductable ACs on flexible monthly plans starting at ₹599/month with zero deposit. Charges applicable on delivery and installation.`,
     keywords: KW_RENT,
     alternates: { canonical: `${SITE_CONFIG.url}/rent` },
     openGraph: og(
       `Rent AC, Fridge & Home Appliances — ${SITE_CONFIG.name}`,
-      'Rent ACs and home appliances with zero deposit, free delivery and installation.',
+      'Rent ACs and home appliances with zero deposit. Charges applicable on delivery and installation.',
     ),
   },
   service: {
@@ -192,6 +192,21 @@ export const SEO: Record<string, PageSeo> = {
     openGraph: og(
       `About Us — ${SITE_CONFIG.name}`,
       'Affordable AC on rent in India. 50,000+ happy customers across 6 cities.',
+    ),
+  },
+  gallery: {
+    title: `Gallery — Warehouse & Products | ${SITE_CONFIG.name}`,
+    description: `Real photos from ${SITE_CONFIG.name}'s warehouse, products, delivery fleet and team. See exactly what you get when you rent from India's most trusted appliance rental platform.`,
+    keywords: [
+      'AC on rent near me gallery',
+      'warehouse photos AC rental',
+      'AC rental products India',
+      'appliance rental team photos',
+    ],
+    alternates: { canonical: `${SITE_CONFIG.url}/gallery` },
+    openGraph: og(
+      `Gallery — ${SITE_CONFIG.name}`,
+      `Real warehouse, product and delivery photos from ${SITE_CONFIG.name}.`,
     ),
   },
   privacy: {
@@ -236,7 +251,7 @@ export function productSeo(opts: {
     title: `${pretty} on Rent in Pune — ${SITE_CONFIG.name}`,
     description:
       description ??
-      `Rent ${pretty} on monthly plans with zero deposit, free delivery & installation. ${brand} ${category} rental in Pune and across India.`,
+      `Rent ${pretty} on monthly plans with zero deposit. Charges applicable on delivery and installation. ${brand} ${category} rental in Pune and across India.`,
     keywords: [...kwBase, ...local],
     openGraph: og(`${pretty} on Rent`, `${pretty} on Rent — ${SITE_CONFIG.name}`),
   };
@@ -262,7 +277,7 @@ export function serviceSeo(opts: {
     title: `${name} in Pune — ${SITE_CONFIG.name}`,
     description:
       description ??
-      `${name} — professional, same-day ${slug} service near you in Pune. Certified technicians, transparent pricing, 90-day warranty.`,
+      `${name} — professional, same-day ${slug} service near you in Pune. Certified technicians, transparent pricing, 30-day warranty.`,
     keywords: [...kwBase, ...local],
     openGraph: og(`${name} — ${SITE_CONFIG.name}`, `${name} in Pune starting at ₹${price ?? ''}`),
   };
@@ -291,7 +306,7 @@ export function categorySeo(opts: {
     title: `${label} ${titleSlug} in Pune — ${SITE_CONFIG.name}`,
     description:
       description ??
-      `${label} ${titleSlug.toLowerCase()} in Pune & across India. ${readable} on monthly plans with zero deposit, free delivery & installation. ${SITE_CONFIG.name}.`,
+      `${label} ${titleSlug.toLowerCase()} in Pune & across India. ${readable} on monthly plans with zero deposit. Charges applicable on delivery and installation. ${SITE_CONFIG.name}.`,
     keywords: [...baseKw, ...local],
     alternates: { canonical: `${SITE_CONFIG.url}${pathPrefix}/${slug}` },
     openGraph: og(`${label} ${titleSlug} — ${SITE_CONFIG.name}`, `${label} ${titleSlug.toLowerCase()} in Pune.`),

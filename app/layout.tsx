@@ -7,7 +7,6 @@ import { Footer } from '@/components/layout/Footer';
 import { BottomNav } from '@/components/layout/BottomNav';
 import { FloatingCallButton } from '@/components/shared/FloatingCallButton';
 import { ToastProvider } from '@/components/shared/Toast';
-import { PWAInstallModal } from '@/components/shared/PWAInstallModal';
 import { ServiceWorkerRegister } from '@/components/shared/ServiceWorkerRegister';
 
 const inter = Inter({
@@ -42,7 +41,7 @@ export const metadata: Metadata = {
     'rent AC Delhi',
     'rent AC Mumbai',
     'rent AC Bangalore',
-    'Rent BigBazar',
+    'AC on Rent Near Me',
   ],
   authors: [{ name: SITE_CONFIG.name }],
   creator: SITE_CONFIG.name,
@@ -134,7 +133,6 @@ export default function RootLayout({
           <Footer />
           <BottomNav />
           <FloatingCallButton />
-          <PWAInstallModal />
         </ToastProvider>
         <ServiceWorkerRegister />
       </body>

@@ -203,6 +203,27 @@ Replace images in `public/images/products/` (or `public/images/newproductimages/
 
 `lib/data.ts` → `SERVICES` array. Each service has `images: ['…']` — change the first entry to update the cover image, add a second entry for the gallery. The AC service tile on `/service` also pulls from this.
 
+### Gallery images (`/gallery`)
+
+The `/gallery` page renders real warehouse, product, delivery, and team photos. Two files manage it:
+
+1. **Image files** — drop into [`public/images/gallery/`](public/images/gallery/). Use lowercase, hyphenated filenames (e.g. `warehouse-1.jpg`, `product-split-1.5.jpg`). Aim for 1600px wide, landscape (4:3), under ~300 KB.
+2. **Image registry** — [`lib/gallery.ts`](lib/gallery.ts). Add an entry to `GALLERY_IMAGES` for each new photo:
+
+   ```ts
+   {
+     src: '/images/gallery/warehouse-4.jpg',
+     alt: 'Newly arrived inverter AC stock',
+     caption: 'New inverter stock',
+     category: 'warehouse',
+     tag: 'Pune HQ',
+   }
+   ```
+
+   Categories: `warehouse` | `product` | `delivery` | `team`. The filter chips on `/gallery` are driven by `GALLERY_CATEGORIES` — edit labels there if you rename a section. To **delete** a photo: remove the file AND its entry in `GALLERY_IMAGES` (the entry without the file shows a broken image — Next.js will render the alt text only).
+
+See [`public/images/gallery/README.md`](public/images/gallery/README.md) for the full per-photo spec.
+
 ---
 
 ## 📐 Image dimension & size spec (drop-in replacements)
@@ -416,10 +437,12 @@ Desktop layout: logo + wordmark on the left, nav center, Call Now + WhatsApp but
 
 ## 📜 Pages (25+, all SSG)
 
-- `/` Homepage (search, banner, categories, popular products & services, why-choose-us, testimonials, FAQ, CTA, etc.)
+- `/` Homepage (search, banner, categories, popular products & services, why-choose-us, partner-with-us, testimonials, FAQ, CTA, etc.)
 - `/rent`, `/rent/[category]`, `/rent/[category]/[subcategory]`, `/rent/[category]/[subcategory]/[product]`
 - `/service`, `/service/[category]`, `/service/[category]/[subcategory]`, `/service/[category]/[subcategory]/[service]`
-- `/about`, `/contact`, `/terms`, `/privacy`, `/refund-policy`, `/not-found`
+- `/gallery` — real warehouse, product, delivery & team photos
+- `/contact`, `/contact/technician`, `/contact/vendor`
+- `/about`, `/terms`, `/privacy`, `/refund-policy`, `/not-found`
 - `/sitemap.xml`, `/robots.txt`, `/manifest.json`
 
 ## ✅ Tech stack
