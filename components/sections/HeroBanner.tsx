@@ -4,7 +4,7 @@ import { Phone, MessageCircle, Snowflake, ArrowRight, Check, Wrench } from 'luci
 import { SITE_CONFIG } from '@/lib/constants';
 import { generateCallLink, generateWhatsAppLink } from '@/lib/utils';
 
-const HERO_IMAGE = '/images/products/split1.5.png';
+const HERO_IMAGE = '/images/product_images_v2/AC/1.5%20ton%20split.png';
 
 export function HeroBanner() {
   return (
@@ -24,7 +24,7 @@ export function HeroBanner() {
             </h1>
 
             <p className="text-base sm:text-lg text-gray-600 mb-6 lg:mb-8 max-w-xl mx-auto lg:mx-0 leading-relaxed">
-              Rent AC & Fridge starting at ₹599/month. Free delivery & installation. No hidden charges.
+              Rent ACs &amp; Coolers on flexible seasonal and monthly packages. Zero deposit on ACs. Delivery charges applicable.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start mb-6">
@@ -46,7 +46,7 @@ export function HeroBanner() {
             </div>
 
             <ul className="flex flex-wrap gap-x-5 gap-y-2 justify-center lg:justify-start text-sm text-gray-700">
-              {['50,000+ Customers', 'Pan-India Delivery', '24/7 Support', 'Zero Deposit'].map((item) => (
+              {['50,000+ Customers', 'Pan-India Delivery', '24/7 Support', 'Zero Deposit on ACs'].map((item) => (
                 <li key={item} className="flex items-center gap-1.5">
                   <Check className="h-4 w-4 text-gray-900" strokeWidth={2.5} />
                   <span>{item}</span>
@@ -58,7 +58,7 @@ export function HeroBanner() {
             <div className="flex gap-2 justify-center lg:hidden mt-6">
               <a
                 href={generateWhatsAppLink(
-                  `Hi AC on Rent Near Me! I'd like to know more about your AC rental services.`,
+                  `Hi ${SITE_CONFIG.name}! I'd like to know more about your AC rental services.`,
                   SITE_CONFIG.whatsapp
                 )}
                 target="_blank"
@@ -92,7 +92,7 @@ export function HeroBanner() {
               {/* Small starting-price badge */}
               <div className="absolute bottom-4 left-4 bg-white border border-gray-200 rounded-md px-3 py-2 shadow-sm">
                 <div className="text-[10px] text-gray-500 uppercase tracking-wide">Starting at</div>
-                <div className="text-base font-bold text-gray-900">₹599/mo</div>
+                <div className="text-base font-bold text-gray-900">₹1,000/mo</div>
               </div>
             </div>
           </div>

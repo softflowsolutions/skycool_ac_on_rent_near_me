@@ -98,7 +98,7 @@ export default function AboutPage() {
               </p>
               <p>
                 That&apos;s why we started {SITE_CONFIG.name}. We believe everyone deserves comfort. Our
-                rental plans start at just ₹599/month — less than the cost of a dinner for two — and
+                rental plans start at just ₹225/month — less than the cost of a dinner for two — and
                 charges applicable on delivery and installation. Free maintenance during rental.
               </p>
               <p>

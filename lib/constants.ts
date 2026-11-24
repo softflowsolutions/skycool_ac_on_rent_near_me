@@ -3,7 +3,7 @@ export const SITE_CONFIG = {
   shortName: 'AC on Rent',
   tagline: 'AC on Rent Near Me — Rent Smart, Anytime, Rent Cool',
   description:
-    'Rent ACs and home appliances near you with AC on Rent Near Me. Window, split, inverter, tower, cassette and ductable ACs on affordable monthly plans. Zero deposit. Charges applicable on delivery and installation.',
+    'Rent ACs and home appliances near you with AC on Rent Near Me. Window, split, inverter, tower, cassette and ductable ACs on affordable monthly plans. Zero deposit on ACs; refundable ₹2,000 deposit on fridges & washing machines. Charges applicable on delivery and installation.',
   url: 'https://aconrentnearme.com',
   email: 'support@aconrentnearme.com',
   adminEmail: 'support@aconrentnearme.com',

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { Minus, Plus, Phone, MapPin, Calendar, ShieldCheck, MessageCircle } from 'lucide-react';
+import { Minus, Plus, Phone, MapPin, Calendar, ShieldCheck, MessageCircle, AlertCircle } from 'lucide-react';
 import type { Product } from '@/types';
 import { CITIES } from '@/lib/constants';
 import { cn, formatPrice, generateWhatsAppLink, generateCallLink } from '@/lib/utils';
@@ -12,34 +12,101 @@ interface ConfigurationFormProps {
 }
 
 export function ConfigurationForm({ product }: ConfigurationFormProps) {
-  const [duration, setDuration] = useState<3 | 6 | 12 | 1>(3);
+  const isComingSoon = Boolean(product.isComingSoon);
+
   const [quantity, setQuantity] = useState(1);
   const [city, setCity] = useState(CITIES[0]);
   const [agreed, setAgreed] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const durationPricing = {
-    1: product.pricing.monthly,
-    3: product.pricing.quarterly,
-    6: product.pricing.halfYearly,
-    12: product.pricing.yearly,
-  };
+  // Rate card plans if available; otherwise standard duration plans
+  const plans = useMemo(() => {
+    if (product.plans && product.plans.length > 0) {
+      return product.plans;
+    }
+    return [
+      ...(product.dailyPrice !== undefined
+        ? [{ key: '1day', label: '1 Day', price: product.dailyPrice, days: 1 }]
+        : []),
+      ...(product.fifteenDayPrice !== undefined
+        ? [{ key: '15day', label: '15 Days', price: product.fifteenDayPrice, days: 15 }]
+        : []),
+      { key: '1', label: '1 Month', price: product.pricing.monthly, days: 30 },
+      { key: '3', label: '3 Months', price: product.pricing.quarterly, days: 90 },
+      ...(product.fourMonthPrice !== undefined
+        ? [{ key: '4', label: '4 Months', price: product.fourMonthPrice, days: 120 }]
+        : []),
+      { key: '6', label: '6 Months', price: product.pricing.halfYearly, days: 180 },
+      { key: '12', label: '12 Months', price: product.pricing.yearly, days: 360 },
+    ];
+  }, [product]);
 
-  const total = useMemo(() => durationPricing[duration] * quantity, [duration, quantity, durationPricing]);
-  const monthlyTotal = useMemo(() => Math.round(total / duration), [total, duration]);
-  const savings = useMemo(
-    () => product.pricing.monthly * duration * quantity - total,
-    [product.pricing.monthly, duration, quantity, total]
-  );
+  const defaultKey = useMemo(() => {
+    const popular = plans.find((p) => p.isPopular);
+    if (popular) return popular.key;
+    if (plans.some((p) => p.key === '4')) return '4';
+    if (plans.some((p) => p.key === '1')) return '1';
+    return plans[0]?.key || '1';
+  }, [plans]);
 
-  const durations = [
-    { value: 1 as const, label: '1 Month' },
-    { value: 3 as const, label: '3 Months' },
-    { value: 6 as const, label: '6 Months' },
-    { value: 12 as const, label: '12 Months' },
-  ];
+  const [duration, setDuration] = useState(defaultKey);
+  const plan = plans.find((p) => p.key === duration) ?? plans[0] ?? { key: '1', label: '1 Month', price: product.pricing.monthly, days: 30 };
 
-  const whatsappMessage = `Hi AC on Rent Near Me Team! 🧊
+  const total = useMemo(() => plan.price * quantity, [plan, quantity]);
+  const perDay = useMemo(() => Math.round(total / (plan.days || 30)), [total, plan.days]);
+
+  if (isComingSoon) {
+    return (
+      <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-md border border-gray-200 space-y-5">
+        <div className="text-center py-4 bg-amber-50/60 rounded-xl border border-amber-200/60 p-4">
+          <div className="inline-flex items-center gap-1.5 bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full mb-2">
+            <AlertCircle className="h-3.5 w-3.5" />
+            Coming Soon
+          </div>
+          <h3 className="font-display font-bold text-lg text-gray-900 mb-1">Bookings Currently Paused</h3>
+          <p className="text-xs text-gray-600 max-w-sm mx-auto leading-relaxed">
+            This product is coming soon to our rental inventory. Enquiries and booking buttons are disabled for this item.
+          </p>
+        </div>
+
+        {/* Grayed-out Disabled CTA Buttons */}
+        <div className="space-y-2.5 pt-2">
+          <button
+            type="button"
+            disabled
+            className="w-full inline-flex items-center justify-center gap-2 bg-gray-200 text-gray-400 rounded-xl px-6 py-3.5 font-bold text-base cursor-not-allowed select-none"
+          >
+            <MessageCircle className="h-5 w-5" />
+            Order on WhatsApp (Unavailable)
+          </button>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              disabled
+              className="inline-flex items-center justify-center gap-2 bg-gray-100 text-gray-400 rounded-xl px-4 py-3 font-bold text-sm cursor-not-allowed select-none"
+            >
+              <Phone className="h-4 w-4" />
+              Call Now
+            </button>
+            <button
+              type="button"
+              disabled
+              className="inline-flex items-center justify-center gap-2 bg-gray-100 text-gray-400 rounded-xl px-4 py-3 font-bold text-sm cursor-not-allowed select-none"
+            >
+              <Calendar className="h-4 w-4" />
+              Send Enquiry
+            </button>
+          </div>
+        </div>
+
+        <p className="text-[11px] text-gray-400 text-center">
+          Browse our active Split AC, Window AC, Inverter AC, or Tower AC collections for immediate availability.
+        </p>
+      </div>
+    );
+  }
+
+  const whatsappMessage = `Hi ${SITE_CONFIG.name} Team! 🧊
 
 I want to rent the following:
 
@@ -47,15 +114,14 @@ I want to rent the following:
 🏷️ Brand: ${product.brand}
 📊 Capacity: ${product.capacity}
 🔢 Quantity: ${quantity}
-⏱️ Duration: ${duration} ${duration === 1 ? 'Month' : 'Months'}
+⏱️ Package Plan: ${plan.label} (${formatPrice(plan.price)})
 📍 City: ${city}
 💰 Estimated Total: ${formatPrice(total)}
-📅 Monthly: ${formatPrice(monthlyTotal)}
-
+${plan.days > 1 ? `📅 Daily Equivalent: ${formatPrice(perDay)}/day\n` : ''}${product.deposit > 0 ? `🔒 Refundable Deposit: ${formatPrice(product.deposit)}\n` : ''}
 Please confirm availability and share payment details.
 
 ---
-Sent from: AC on Rent Near Me website`;
+Sent from: ${SITE_CONFIG.name} (${SITE_CONFIG.url})`;
 
   const handleWhatsApp = () => {
     if (!agreed) {
@@ -74,21 +140,28 @@ Sent from: AC on Rent Near Me website`;
         {/* Duration */}
         <div>
           <label className="text-xs uppercase tracking-wider font-semibold text-gray-500 mb-2 block">
-            Rental Duration
+            Rental Package Duration
           </label>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            {durations.map((d) => (
+          <div
+            className={cn(
+              'grid gap-2',
+              plans.length > 4 ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2 sm:grid-cols-3'
+            )}
+          >
+            {plans.map((d) => (
               <button
-                key={d.value}
-                onClick={() => setDuration(d.value)}
+                key={d.key}
+                type="button"
+                onClick={() => setDuration(d.key)}
                 className={cn(
-                  'px-3 py-2.5 rounded-xl text-sm font-semibold transition-all border-2',
-                  duration === d.value
-                    ? 'bg-accent text-brand border-transparent'
+                  'px-3 py-2.5 rounded-xl text-sm font-semibold transition-all border-2 text-left sm:text-center',
+                  duration === d.key
+                    ? 'bg-accent text-brand border-brand'
                     : 'bg-white text-gray-700 border-gray-200 hover:border-gray-400'
                 )}
               >
-                {d.label}
+                <div>{d.label}</div>
+                <div className="text-[11px] opacity-75">{formatPrice(d.price)}</div>
               </button>
             ))}
           </div>
@@ -102,6 +175,7 @@ Sent from: AC on Rent Near Me website`;
         </label>
         <div className="flex items-center gap-3">
           <button
+            type="button"
             onClick={() => setQuantity((q) => Math.max(1, q - 1))}
             disabled={quantity <= 1}
             className="h-10 w-10 rounded-xl bg-gray-100 hover:bg-gray-200 disabled:opacity-40 flex items-center justify-center text-gray-700"
@@ -114,6 +188,7 @@ Sent from: AC on Rent Near Me website`;
             <span className="text-xs text-gray-500 ml-2">units</span>
           </div>
           <button
+            type="button"
             onClick={() => setQuantity((q) => Math.min(10, q + 1))}
             disabled={quantity >= 10}
             className="h-10 w-10 rounded-xl bg-gray-100 hover:bg-gray-200 disabled:opacity-40 flex items-center justify-center text-gray-700"
@@ -152,22 +227,26 @@ Sent from: AC on Rent Near Me website`;
       {/* Price Summary */}
       <div className="bg-gray-900 rounded-2xl p-4 sm:p-5 text-white">
         <div className="flex justify-between items-baseline mb-2">
-          <span className="text-sm opacity-90">Total for {duration} {duration === 1 ? 'month' : 'months'}</span>
+          <span className="text-sm opacity-90">Total for {plan.label}</span>
           <span className="font-display text-2xl sm:text-3xl font-extrabold">{formatPrice(total)}</span>
         </div>
         <div className="flex justify-between items-center text-xs sm:text-sm opacity-90">
-          <span>≈ {formatPrice(monthlyTotal)}/month</span>
-          {savings > 0 && (
+          <span>≈ {formatPrice(perDay)}/day</span>
+          {product.deposit > 0 && (
             <span className="bg-white/20 px-2 py-0.5 rounded-full font-bold">
-              You save {formatPrice(savings)}
+              Refundable deposit {formatPrice(product.deposit)}
             </span>
           )}
         </div>
+        {product.pricingNote && (
+          <p className="mt-2 text-xs opacity-70">{product.pricingNote}</p>
+        )}
       </div>
 
       {/* CTA Buttons */}
       <div className="space-y-2.5">
         <button
+          type="button"
           onClick={handleWhatsApp}
           className="w-full inline-flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white rounded-xl px-6 py-3.5 font-bold text-base shadow-md transition-all active:scale-[0.98]"
         >

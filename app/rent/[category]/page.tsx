@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     category: 'rent',
     slug: params.category,
     label: titleCase(params.category),
-    description: `Rent ${titleCase(params.category)} in Pune and across India on monthly plans starting at ₹599/month with zero deposit. Charges applicable on delivery and installation.`,
+    description: `Rent ${titleCase(params.category)} in Pune and across India on monthly plans starting at ₹225/month. Zero deposit on ACs. Charges applicable on delivery and installation.`,
   });
 }
 
@@ -36,22 +36,21 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 const subCategoryMap: Record<string, Array<{ name: string; slug: string; description: string; image: string }>> = {
   /* ===== 10 main PDF categories ===== */
   'air-conditioners': [
-    { name: 'Window AC', slug: 'window-ac', description: 'Affordable window ACs', image: '/images/products/windo1.5.png' },
-    { name: 'Split AC', slug: 'split-ac', description: 'Premium split ACs', image: '/images/products/split1.5.png' },
-    { name: 'Inverter AC', slug: 'inverter-ac', description: 'Energy-efficient inverter', image: '/images/products/split1.5.png' },
-    { name: 'Non-Inverter AC', slug: 'non-inverter-ac', description: 'Fixed-speed ACs', image: '/images/products/split1.png' },
-    { name: 'Tower AC', slug: 'tower-ac', description: 'Floor-standing tower', image: '/images/products/tower%202%20ton.png' },
-    { name: 'Portable AC', slug: 'portable-ac', description: 'No installation needed', image: '/images/products/Portable%20AC%201%20tone.png' },
-    { name: 'Cassette AC', slug: 'cassette-ac', description: 'Ceiling cassette', image: '/images/products/tower%202%20ton.png' },
-    { name: 'Ductable AC', slug: 'ductable-ac', description: 'Commercial ducted', image: '/images/products/tower%202%20ton.png' },
+    { name: 'Window AC', slug: 'window-ac', description: 'Affordable window ACs', image: '/images/product_images_v2/AC/1.5%20Ton%20windo.png' },
+    { name: 'Split AC', slug: 'split-ac', description: 'Premium split ACs', image: '/images/product_images_v2/AC/1.5%20ton%20split.png' },
+    { name: 'Split Inverter AC', slug: 'inverter-ac', description: 'Energy-efficient inverter', image: '/images/product_images_v2/AC/1%20Ton.png' },
+    { name: 'Tower AC', slug: 'tower-ac', description: 'Floor-standing tower', image: '/images/product_images_v2/AC/Tower%20AC%20Ton%203.png' },
+    { name: 'Portable AC', slug: 'portable-ac', description: 'No installation needed', image: '/images/product_images_v2/AC/Blue%20Star%20Portable%20AC%201Ton.png' },
+    { name: 'Cassette AC', slug: 'cassette-ac', description: 'Ceiling cassette', image: '/images/product_images_v2/AC/cassete%20ac%203.png' },
+    { name: 'Ductable AC', slug: 'ductable-ac', description: 'Commercial ducted', image: '/images/product_images_v2/AC/ductable%20ac%203.png' },
   ],
   'air-coolers': [
-    { name: 'Personal Cooler', slug: 'personal-cooler', description: 'Compact & portable', image: '/images/newproductimages/ac-cooler-appliance.jpeg' },
-    { name: 'Desert Cooler', slug: 'desert-cooler', description: 'High air delivery', image: '/images/newproductimages/ac-cooler-appliance.jpeg' },
-    { name: 'Tower Cooler', slug: 'tower-cooler', description: 'Slim vertical', image: '/images/newproductimages/ac-cooler-appliance.jpeg' },
-    { name: 'Window Cooler', slug: 'window-cooler', description: 'Window-mounted', image: '/images/newproductimages/ac-cooler-appliance.jpeg' },
-    { name: 'Commercial Cooler', slug: 'commercial-cooler', description: 'Heavy-duty', image: '/images/newproductimages/ac-cooler-appliance.jpeg' },
-    { name: 'Smart Cooler', slug: 'smart-air-cooler', description: 'IoT enabled', image: '/images/newproductimages/ac-cooler-appliance.jpeg' },
+    { name: 'Personal Cooler', slug: 'personal-cooler', description: 'Compact & portable', image: '/images/product_images_v2/cooler/15L.png' },
+    { name: 'Desert Cooler', slug: 'desert-cooler', description: 'High air delivery', image: '/images/product_images_v2/cooler/65L.png' },
+    { name: 'Tower Cooler', slug: 'tower-cooler', description: 'Slim vertical', image: '/images/product_images_v2/cooler/30L.png' },
+    { name: 'Window Cooler', slug: 'window-cooler', description: 'Window-mounted', image: '/images/product_images_v2/cooler/25L.png' },
+    { name: 'Commercial Cooler', slug: 'commercial-cooler', description: 'Heavy-duty', image: '/images/product_images_v2/cooler/150%20litter.png' },
+    { name: 'Smart Cooler', slug: 'smart-air-cooler', description: 'IoT enabled', image: '/images/product_images_v2/cooler/40L.png' },
   ],
   'washing-machines': [
     { name: 'Front Load', slug: 'front-load-washer', description: 'Fully automatic', image: '/images/newproductimages/washing-machine.jpeg' },
@@ -121,10 +120,10 @@ const subCategoryMap: Record<string, Array<{ name: string; slug: string; descrip
   combo: [],
   /* ===== Legacy URLs (backwards-compat) ===== */
   ac: [
-    { name: 'Window AC', slug: 'window-ac', description: 'Affordable window ACs', image: '/images/products/windo1.5.png' },
-    { name: 'Split AC', slug: 'split-ac', description: 'Premium split ACs', image: '/images/products/split1.5.png' },
-    { name: 'Inverter AC', slug: 'inverter-ac', description: 'Energy-efficient inverter', image: '/images/products/split1.5.png' },
-    { name: 'Portable AC', slug: 'portable-ac', description: 'No installation needed', image: '/images/products/Portable%20AC%201%20tone.png' },
+    { name: 'Window AC', slug: 'window-ac', description: 'Affordable window ACs', image: '/images/product_images_v2/AC/1.5%20Ton%20windo.png' },
+    { name: 'Split AC', slug: 'split-ac', description: 'Premium split ACs', image: '/images/product_images_v2/AC/1.5%20ton%20split.png' },
+    { name: 'Inverter AC', slug: 'inverter-ac', description: 'Energy-efficient inverter', image: '/images/product_images_v2/AC/1%20Ton.png' },
+    { name: 'Portable AC', slug: 'portable-ac', description: 'No installation needed', image: '/images/product_images_v2/AC/Blue%20Star%20Portable%20AC%201Ton.png' },
   ],
   fridge: [
     { name: 'Single Door', slug: 'single-door-fridge', description: 'Compact single door', image: '/images/products/singledoor.png' },
@@ -149,8 +148,8 @@ export default function CategoryPage({ params }: PageProps) {
   }
 
   const subCategories = subCategoryMap[category] || [];
-  const minPrice = products.length > 0 ? Math.min(...products.map((p) => p.pricing.monthly)) : 0;
-  const maxPrice = products.length > 0 ? Math.max(...products.map((p) => p.pricing.monthly)) : 0;
+  const activeProducts = products.filter((p) => !p.isComingSoon);
+  const minPrice = activeProducts.length > 0 ? Math.min(...activeProducts.map((p) => p.pricing.monthly)) : 0;
   const friendlyName = titleCase(canonicalCategory);
 
   return (
@@ -163,8 +162,11 @@ export default function CategoryPage({ params }: PageProps) {
               Rent {friendlyName}
             </h1>
             <p className="text-gray-600 text-sm sm:text-base lg:text-lg mb-4">
-              {products.length} products available • Starting from{' '}
-              <span className="font-bold text-sky-600">{formatPrice(minPrice)}/month</span>
+              {products.length} products listed • {activeProducts.length > 0 ? (
+                <>Starting from <span className="font-bold text-sky-600">{formatPrice(minPrice)}/month</span></>
+              ) : (
+                <span className="font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">Coming Soon</span>
+              )}
             </p>
           </div>
         </div>

@@ -107,13 +107,27 @@ export default function ProductDetailPage({ params }: PageProps) {
       </section>
 
       <section id="enquiry" className="container-app py-8 lg:py-12">
-        <EnquiryForm
-          defaultCategory="rent"
-          defaultSubCategory={product.subCategory}
-          defaultProduct={product.name}
-          defaultParentCategory={product.category}
-          hideCategory
-        />
+        {product.isComingSoon ? (
+          <div className="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-6 sm:p-10 text-center max-w-2xl mx-auto">
+            <span className="inline-block text-xs font-bold uppercase tracking-wider text-amber-800 bg-amber-100 px-3 py-1 rounded-full mb-3">
+              Enquiries Paused
+            </span>
+            <h3 className="font-display text-2xl font-bold text-gray-900 mb-2">
+              Coming Soon
+            </h3>
+            <p className="text-gray-600 text-sm sm:text-base leading-relaxed">
+              This product ({product.name}) is coming soon or temporarily unavailable. We are not accepting rental enquiries or bookings for this model at the moment. Please explore our available active AC and cooler rental models.
+            </p>
+          </div>
+        ) : (
+          <EnquiryForm
+            defaultCategory="rent"
+            defaultSubCategory={product.subCategory}
+            defaultProduct={product.name}
+            defaultParentCategory={product.category}
+            hideCategory
+          />
+        )}
       </section>
 
       <RelatedProducts products={related} />

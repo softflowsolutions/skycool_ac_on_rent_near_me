@@ -140,28 +140,28 @@ function og(title: string, description: string): NonNullable<PageSeo['openGraph'
 
 export const SEO: Record<string, PageSeo> = {
   home: {
-    title: `${SITE_CONFIG.name} — Rent ACs Near You from ₹599/month`,
-    description: `${SITE_CONFIG.name} — India's most trusted AC rental platform. Rent window, split, inverter, tower, cassette and ductable ACs with zero deposit. Charges applicable on delivery and installation. Available across Pune, Mumbai, Bangalore, Delhi NCR, Hyderabad and Chennai.`,
+    title: `${SITE_CONFIG.name} — Rent ACs Near You from ₹3,750/month`,
+    description: `${SITE_CONFIG.name} — India's most trusted AC rental platform. Rent window, split, inverter, tower, cassette and ductable ACs on zero deposit. Fridges & washing machines carry a refundable ₹2,000 deposit. Charges applicable on delivery and installation. Available across Pune, Mumbai, Bangalore, Delhi NCR, Hyderabad and Chennai.`,
     keywords: KW_HOME,
     alternates: { canonical: SITE_CONFIG.url },
     openGraph: og(
-      `${SITE_CONFIG.name} — Rent ACs Near You from ₹599/month`,
-      `Rent ACs near you with zero deposit. Charges applicable on delivery and installation. Available across Pune, Mumbai, Bangalore, Delhi NCR, Hyderabad and Chennai.`,
+      `${SITE_CONFIG.name} — Rent ACs Near You from ₹3,750/month`,
+      `Rent ACs near you with zero deposit. Fridges & washing machines carry a refundable ₹2,000 deposit. Charges applicable on delivery and installation. Available across Pune, Mumbai, Bangalore, Delhi NCR, Hyderabad and Chennai.`,
     ),
     twitter: {
       card: 'summary_large_image',
       title: `${SITE_CONFIG.name} — Rent ACs Near You`,
-      description: 'Rent ACs near you from ₹599/month. Zero deposit. Charges applicable on delivery and installation.',
+      description: 'Rent ACs near you from ₹3,750/month. Zero deposit on ACs. Charges applicable on delivery and installation.',
     },
   },
   rent: {
     title: `Rent AC, Fridge & Home Appliances in India — ${SITE_CONFIG.name}`,
-    description: `Rent AC, fridge, washing machine, cooler, geyser, water purifier, microwave & more home appliances across India. Window, split, inverter, tower, cassette and ductable ACs on flexible monthly plans starting at ₹599/month with zero deposit. Charges applicable on delivery and installation.`,
+    description: `Rent AC, fridge, washing machine, cooler, geyser, water purifier, microwave & more home appliances across India. Window, split, inverter, tower, cassette and ductable ACs on flexible monthly plans starting at ₹225/month. Zero deposit on ACs; refundable ₹2,000 deposit on fridges & washing machines. Charges applicable on delivery and installation.`,
     keywords: KW_RENT,
     alternates: { canonical: `${SITE_CONFIG.url}/rent` },
     openGraph: og(
       `Rent AC, Fridge & Home Appliances — ${SITE_CONFIG.name}`,
-      'Rent ACs and home appliances with zero deposit. Charges applicable on delivery and installation.',
+      'Rent ACs on zero deposit. Fridges & washing machines carry a refundable ₹2,000 deposit. Charges applicable on delivery and installation.',
     ),
   },
   service: {
@@ -251,7 +251,7 @@ export function productSeo(opts: {
     title: `${pretty} on Rent in Pune — ${SITE_CONFIG.name}`,
     description:
       description ??
-      `Rent ${pretty} on monthly plans with zero deposit. Charges applicable on delivery and installation. ${brand} ${category} rental in Pune and across India.`,
+      `Rent ${pretty} on monthly plans. Zero deposit on ACs; refundable ₹2,000 deposit on fridges & washing machines. Charges applicable on delivery and installation. ${brand} ${category} rental in Pune and across India.`,
     keywords: [...kwBase, ...local],
     openGraph: og(`${pretty} on Rent`, `${pretty} on Rent — ${SITE_CONFIG.name}`),
   };
@@ -306,7 +306,7 @@ export function categorySeo(opts: {
     title: `${label} ${titleSlug} in Pune — ${SITE_CONFIG.name}`,
     description:
       description ??
-      `${label} ${titleSlug.toLowerCase()} in Pune & across India. ${readable} on monthly plans with zero deposit. Charges applicable on delivery and installation. ${SITE_CONFIG.name}.`,
+      `${label} ${titleSlug.toLowerCase()} in Pune & across India. ${readable} on monthly plans. Zero deposit on ACs; refundable ₹2,000 deposit on fridges & washing machines. Charges applicable on delivery and installation. ${SITE_CONFIG.name}.`,
     keywords: [...baseKw, ...local],
     alternates: { canonical: `${SITE_CONFIG.url}${pathPrefix}/${slug}` },
     openGraph: og(`${label} ${titleSlug} — ${SITE_CONFIG.name}`, `${label} ${titleSlug.toLowerCase()} in Pune.`),

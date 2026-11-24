@@ -5,26 +5,20 @@ import { ArrowRight } from 'lucide-react';
 const categories = [
   {
     title: 'AC Rentals',
-    subtitle: 'Window, Split, Inverter & Portable',
-    image: '/images/products/split1.5.png',
-    href: '/rent/ac',
+    subtitle: 'Window, Split, Inverter, Tower & Portable',
+    image: '/images/product_images_v2/AC/1.5%20ton%20split.png',
+    href: '/rent/air-conditioners',
   },
   {
-    title: 'Fridge Rentals',
-    subtitle: 'Single, Double & Side-by-Side',
-    image: '/images/products/dubbledoor.png',
-    href: '/rent/fridge',
+    title: 'Air Cooler Rentals',
+    subtitle: 'Desert & Commercial Jumbo Coolers',
+    image: '/images/product_images_v2/cooler/65L.png',
+    href: '/rent/air-coolers',
   },
   {
-    title: 'Washing Machine Rentals',
-    subtitle: 'Front, Top Load & Semi-Automatic',
-    image: '/images/products/front%20load%20washingmachine.png',
-    href: '/rent/washing-machines',
-  },
-  {
-    title: 'AC Service',
-    subtitle: 'Repair, Installation, Gas Refill',
-    image: '/images/products/split1.png',
+    title: 'AC Service & Repair',
+    subtitle: 'Repair, Installation, Gas Refill & AMC',
+    image: '/images/newproductimages/ac-repair.jpeg',
     href: '/service/ac',
   },
 ];

@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     category: 'rent',
     slug: `${params.category}-${params.subcategory}`,
     label: subName,
-    description: `Rent ${subName} in Pune & across India on monthly plans. Zero deposit. Charges applicable on delivery and installation. Top brands, immediate dispatch.`,
+    description: `Rent ${subName} in Pune & across India on monthly plans. Zero deposit on ACs; refundable ₹2,000 deposit on fridges & washing machines. Charges applicable on delivery and installation. Top brands, immediate dispatch.`,
   });
 }
 
@@ -49,7 +49,8 @@ export default function SubCategoryPage({ params }: PageProps) {
     notFound();
   }
 
-  const minPrice = Math.min(...products.map((p) => p.pricing.monthly));
+  const activeProducts = products.filter((p) => !p.isComingSoon);
+  const minPrice = activeProducts.length > 0 ? Math.min(...activeProducts.map((p) => p.pricing.monthly)) : 0;
   const subName = titleCase(params.subcategory);
   const displayCategory = titleCase(canonicalCategory);
 
@@ -69,8 +70,11 @@ export default function SubCategoryPage({ params }: PageProps) {
               {subName} for Rent
             </h1>
             <p className="text-gray-600 text-sm sm:text-base lg:text-lg">
-              {products.length} products • Starting from{' '}
-              <span className="font-bold text-sky-600">{formatPrice(minPrice)}/month</span>
+              {products.length} products • {activeProducts.length > 0 ? (
+                <>Starting from <span className="font-bold text-sky-600">{formatPrice(minPrice)}/month</span></>
+              ) : (
+                <span className="font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">Coming Soon</span>
+              )}
             </p>
           </div>
         </div>

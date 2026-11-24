@@ -33,8 +33,8 @@ export default function RentPage() {
             </h1>
             <p className="text-gray-600 text-sm sm:text-base lg:text-lg">
               Rent ACs, Fridges, Washing Machines, Geysers &amp; more home appliances on
-              affordable monthly plans. Zero deposit. Charges applicable on delivery and installation.
-              <strong> AC on Rent Near Me</strong> — starting at ₹599/month.
+              affordable monthly plans. Zero deposit on ACs; refundable ₹2,000 deposit on fridges & washing machines. Charges applicable on delivery and installation.
+              <strong> AC on Rent Near Me</strong> — starting at ₹225/month.
             </p>
           </div>
         </div>

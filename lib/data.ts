@@ -1,4 +1,4 @@
-import type { Product, Service, Testimonial, FAQ, Category } from '@/types';
+import type { Product, ProductPlan, Service, Testimonial, FAQ, Category } from '@/types';
 
 /**
  * Top-level rent category slugs. These are the keys that appear in
@@ -34,7 +34,7 @@ export const CATEGORIES: Category[] = [
     parent: 'rent',
     icon: 'Snowflake',
     description: 'Window, Split, Inverter, Tower, Cassette & Ductable ACs',
-    image: '/images/products/split1.5.png',
+    image: '/images/product_images_v2/AC/1.5%20ton%20split.png',
   },
   {
     id: 'rent-air-coolers',
@@ -43,7 +43,7 @@ export const CATEGORIES: Category[] = [
     parent: 'rent',
     icon: 'Wind',
     description: 'Personal, Desert, Tower, Window & Commercial Coolers',
-    image: '/images/newproductimages/ac-cooler-appliance.jpeg',
+    image: '/images/product_images_v2/cooler/65L.png',
   },
   {
     id: 'rent-washing-machines',
@@ -181,17 +181,17 @@ export const CATEGORIES: Category[] = [
  */
 const IMG = {
   /* ===== AC ===== */
-  acWindow: '/images/products/windo1.5.png',
-  acSplit: '/images/products/split1.5.png',
-  acInverter: '/images/products/split1.5.png',
-  acNonInverter: '/images/products/split1.png',
-  acTower: '/images/products/tower%202%20ton.png',
-  acPortable: '/images/products/Portable%20AC%201%20tone.png',
-  acCassette: '/images/newproductimages/casstte-ac.jpeg',
-  acDuctable: '/images/newproductimages/ductable-ac.jpeg',
-  acFallback: '/images/products/split1.png',
-  /* ===== Cooler — use the appliance image from newproductimages ===== */
-  cooler: '/images/newproductimages/ac-cooler-appliance.jpeg',
+  acWindow: '/images/product_images_v2/AC/1.5%20Ton%20windo.png',
+  acSplit: '/images/product_images_v2/AC/1.5%20ton%20split.png',
+  acInverter: '/images/product_images_v2/AC/1%20Ton.png',
+  acNonInverter: '/images/product_images_v2/AC/1%20Ton.png',
+  acTower: '/images/product_images_v2/AC/Tower%20AC%20Ton%203.png',
+  acPortable: '/images/product_images_v2/AC/Blue%20Star%20Portable%20AC%201Ton.png',
+  acCassette: '/images/product_images_v2/AC/cassete%20ac%203.png',
+  acDuctable: '/images/product_images_v2/AC/ductable%20ac%203.png',
+  acFallback: '/images/product_images_v2/AC/1%20Ton.png',
+  /* ===== Cooler ===== */
+  cooler: '/images/product_images_v2/cooler/65L.png',
   /* ===== Washing Machines ===== */
   washingFront: '/images/newproductimages/washing-machine.jpeg',
   washingTop: '/images/newproductimages/washing-machine.jpeg',
@@ -254,6 +254,752 @@ const halfYearlyFromMonthly = (m: number) => Math.round(m * 6 * 0.88);
 const yearlyFromMonthly = (m: number) => Math.round(m * 12 * 0.8);
 
 /* ===========================================================================
+ *   EXPLICIT PRICING — client rate card (overrides the computed tiers above)
+ *   =========================================================================
+ *
+ *   Keyed by `"<sub>"` for a flat rate across all capacities of that sub-type,
+ *   or `"<sub>|<capacity label>"` when the rate depends on capacity.
+ *
+ *   `monthly` is derived as `quarterly / 3` rounded to the nearest ₹50 — the
+ *   rate card quotes 3/6/12-month totals, never a monthly figure, so the monthly
+ *   column is the only one we infer. The 3/6/12-month totals are used verbatim.
+ *
+ *   Where the card quotes a per-day or 15-day hire rate, it is carried on
+ *   `daily` / `fifteenDay` and shown alongside the monthly plans.
+ *
+ *   Brands are deliberately NOT part of the key — every brand of a given
+ *   sub-type and capacity rents at the same price.
+ */
+
+interface ExplicitPrice {
+  monthly: number;
+  quarterly: number;
+  halfYearly: number;
+  yearly: number;
+  daily?: number;
+  fifteenDay?: number;
+  oneMonth?: number;
+  twoMonth?: number;
+  threeMonth?: number;
+  fourMonth?: number;
+  sixMonth?: number;
+  twelveMonth?: number;
+  plans?: ProductPlan[];
+  note?: string;
+  deposit?: number;
+  isComingSoon?: boolean;
+}
+
+/**
+ * Resolves the exact product photos from `public/images/product_images_v2/`
+ * for each appliance sub-category and capacity.
+ */
+export function resolveProductImage(sub: string, capacity: string): { primary: string; secondary: string } {
+  // Window AC
+  if (sub === 'window-ac') {
+    if (capacity.includes('1.5')) {
+      return {
+        primary: '/images/product_images_v2/AC/1.5%20Ton%20windo.png',
+        secondary: '/images/product_images_v2/AC/1.5%20Ton%20windo.png',
+      };
+    }
+    if (capacity.includes('2')) {
+      return {
+        primary: '/images/product_images_v2/AC/2%20Ton%20windw.png',
+        secondary: '/images/product_images_v2/AC/2%20Ton%20windw.png',
+      };
+    }
+    return {
+      primary: '/images/product_images_v2/AC/1%20ton%20wind.png',
+      secondary: '/images/product_images_v2/AC/1%20ton%20wind.png',
+    };
+  }
+
+  // Split AC & Split Inverter AC
+  if (sub === 'split-ac' || sub === 'inverter-ac') {
+    if (capacity.includes('1.5')) {
+      return {
+        primary: '/images/product_images_v2/AC/1.5%20ton%20split.png',
+        secondary: '/images/product_images_v2/AC/1.5%20ton%20split.png',
+      };
+    }
+    if (capacity.includes('2')) {
+      return {
+        primary: '/images/product_images_v2/AC/2%20ton%20spt.png',
+        secondary: '/images/product_images_v2/AC/2%20ton%20spt.png',
+      };
+    }
+    return {
+      primary: '/images/product_images_v2/AC/1%20Ton.png',
+      secondary: '/images/product_images_v2/AC/1%20Ton.png',
+    };
+  }
+
+  // Tower AC
+  if (sub === 'tower-ac') {
+    if (capacity.includes('2.5')) {
+      return {
+        primary: '/images/product_images_v2/AC/Tower%20AC%20Ton%202.5.png',
+        secondary: '/images/product_images_v2/AC/Tower%20AC%20Ton%202.5.png',
+      };
+    }
+    if (capacity.includes('3')) {
+      return {
+        primary: '/images/product_images_v2/AC/Tower%20AC%20Ton%203.png',
+        secondary: '/images/product_images_v2/AC/Tower%20AC%20Ton%203.png',
+      };
+    }
+    if (capacity.includes('4')) {
+      return {
+        primary: '/images/product_images_v2/AC/Tower%20AC%20Ton%204.png',
+        secondary: '/images/product_images_v2/AC/Tower%20AC%20Ton%204.png',
+      };
+    }
+    return {
+      primary: '/images/product_images_v2/AC/Midea%20Tower%20AC%20Ton%202.png',
+      secondary: '/images/product_images_v2/AC/Midea%20Tower%20AC%20Ton%202.png',
+    };
+  }
+
+  // Portable AC
+  if (sub === 'portable-ac') {
+    if (capacity.includes('1.5')) {
+      return {
+        primary: '/images/product_images_v2/AC/croma%20Portable%20AC%20Ton%201.5.png',
+        secondary: '/images/product_images_v2/AC/croma%20Portable%20AC%20Ton%201.5.png',
+      };
+    }
+    return {
+      primary: '/images/product_images_v2/AC/Blue%20Star%20Portable%20AC%201Ton.png',
+      secondary: '/images/product_images_v2/AC/Blue%20Star%20Portable%20AC%201Ton.png',
+    };
+  }
+
+  // Cassette AC
+  if (sub === 'cassette-ac') {
+    if (capacity.includes('2')) {
+      return {
+        primary: '/images/product_images_v2/AC/cassete%20ac%202.png',
+        secondary: '/images/product_images_v2/AC/cassete%20ac%202.png',
+      };
+    }
+    if (capacity.includes('3')) {
+      return {
+        primary: '/images/product_images_v2/AC/cassete%20ac%203.png',
+        secondary: '/images/product_images_v2/AC/cassete%20ac%203.png',
+      };
+    }
+    if (capacity.includes('4')) {
+      return {
+        primary: '/images/product_images_v2/AC/cassete%20ac%204.png',
+        secondary: '/images/product_images_v2/AC/cassete%20ac%204.png',
+      };
+    }
+    return {
+      primary: '/images/product_images_v2/AC/cassete%20ac%202.png',
+      secondary: '/images/product_images_v2/AC/cassete%20ac%202.png',
+    };
+  }
+
+  // Ductable AC
+  if (sub === 'ductable-ac') {
+    if (capacity.includes('2')) {
+      return {
+        primary: '/images/product_images_v2/AC/ductable%20ac%202.png',
+        secondary: '/images/product_images_v2/AC/ductable%20ac%202.png',
+      };
+    }
+    if (capacity.includes('3')) {
+      return {
+        primary: '/images/product_images_v2/AC/ductable%20ac%203.png',
+        secondary: '/images/product_images_v2/AC/ductable%20ac%203.png',
+      };
+    }
+    if (capacity.includes('4')) {
+      return {
+        primary: '/images/product_images_v2/AC/ductable%20ac%204.png',
+        secondary: '/images/product_images_v2/AC/ductable%20ac%204.png',
+      };
+    }
+    return {
+      primary: '/images/product_images_v2/AC/ductable%20ac%202.png',
+      secondary: '/images/product_images_v2/AC/ductable%20ac%202.png',
+    };
+  }
+
+  // Coolers
+  if (sub === 'desert-cooler' || sub === 'commercial-cooler' || sub.includes('cooler')) {
+    if (capacity.includes('20')) {
+      return {
+        primary: '/images/product_images_v2/cooler/15L.png',
+        secondary: '/images/product_images_v2/cooler/12%20litter.png',
+      };
+    }
+    if (capacity.includes('25')) {
+      return {
+        primary: '/images/product_images_v2/cooler/25L.png',
+        secondary: '/images/product_images_v2/cooler/25L.png',
+      };
+    }
+    if (capacity.includes('30')) {
+      return {
+        primary: '/images/product_images_v2/cooler/30L.png',
+        secondary: '/images/product_images_v2/cooler/30L.png',
+      };
+    }
+    if (capacity.includes('40')) {
+      return {
+        primary: '/images/product_images_v2/cooler/40L.png',
+        secondary: '/images/product_images_v2/cooler/40L.png',
+      };
+    }
+    if (capacity.includes('65')) {
+      return {
+        primary: '/images/product_images_v2/cooler/65L.png',
+        secondary: '/images/product_images_v2/cooler/55L.png',
+      };
+    }
+    if (capacity.includes('80')) {
+      return {
+        primary: '/images/product_images_v2/cooler/80L.png',
+        secondary: '/images/product_images_v2/cooler/80L.png',
+      };
+    }
+    if (capacity.includes('90')) {
+      return {
+        primary: '/images/product_images_v2/cooler/80L.png',
+        secondary: '/images/product_images_v2/cooler/80L.png',
+      };
+    }
+    if (capacity.includes('100') || capacity.includes('120') || capacity.includes('150')) {
+      return {
+        primary: '/images/product_images_v2/cooler/150%20litter.png',
+        secondary: '/images/product_images_v2/cooler/150%20litter.png',
+      };
+    }
+    return {
+      primary: '/images/product_images_v2/cooler/65L.png',
+      secondary: '/images/product_images_v2/cooler/40L.png',
+    };
+  }
+
+  // Fallbacks for other categories
+  return {
+    primary: '/images/newproductimages/ac-cooler-appliance.jpeg',
+    secondary: '/images/newproductimages/ac-cooler-appliance.jpeg',
+  };
+}
+
+const EXPLICIT_PRICING: Record<string, ExplicitPrice> = {
+  /* ===== Window AC (Sheet: 4/6/12 month packages; 0.75 Removed) ===== */
+  'window-ac|1 Ton': {
+    monthly: 3125,
+    quarterly: 12500,
+    halfYearly: 13500,
+    yearly: 17400,
+    fourMonth: 12500,
+    sixMonth: 13500,
+    twelveMonth: 17400,
+    plans: [
+      { key: '4', label: '4 Month Package', price: 12500, days: 120, isPopular: true },
+      { key: '6', label: '6 Month Package', price: 13500, days: 180 },
+      { key: '12', label: '12 Month Package', price: 17400, days: 360 },
+    ],
+    note: 'All brands same price · Shipping will not be free as per transportation price will pay to you',
+  },
+  'window-ac|1.5 Ton': {
+    monthly: 3250,
+    quarterly: 13000,
+    halfYearly: 14500,
+    yearly: 18800,
+    fourMonth: 13000,
+    sixMonth: 14500,
+    twelveMonth: 18800,
+    plans: [
+      { key: '4', label: '4 Month Package', price: 13000, days: 120, isPopular: true },
+      { key: '6', label: '6 Month Package', price: 14500, days: 180 },
+      { key: '12', label: '12 Month Package', price: 18800, days: 360 },
+    ],
+    note: 'All brands same price · Shipping will not be free as per transportation price will pay to you',
+  },
+  'window-ac|2 Ton': {
+    monthly: 3500,
+    quarterly: 14000,
+    halfYearly: 15500,
+    yearly: 19800,
+    fourMonth: 14000,
+    sixMonth: 15500,
+    twelveMonth: 19800,
+    plans: [
+      { key: '4', label: '4 Month Package', price: 14000, days: 120, isPopular: true },
+      { key: '6', label: '6 Month Package', price: 15500, days: 180 },
+      { key: '12', label: '12 Month Package', price: 19800, days: 360 },
+    ],
+    note: 'All brands same price · Shipping will not be free as per transportation price will pay to you',
+  },
+  'window-ac|0.75 Ton': {
+    monthly: 0,
+    quarterly: 0,
+    halfYearly: 0,
+    yearly: 0,
+    isComingSoon: true,
+  },
+
+  /* ===== Split AC (Sheet: 4/6/12 month packages; 3 Ton Out of Stock) ===== */
+  'split-ac|1 Ton': {
+    monthly: 3125,
+    quarterly: 12500,
+    halfYearly: 13500,
+    yearly: 17400,
+    fourMonth: 12500,
+    sixMonth: 13500,
+    twelveMonth: 17400,
+    plans: [
+      { key: '4', label: '4 Month Package', price: 12500, days: 120, isPopular: true },
+      { key: '6', label: '6 Month Package', price: 13500, days: 180 },
+      { key: '12', label: '12 Month Package', price: 17400, days: 360 },
+    ],
+    note: 'All brands same price · Shipping will not be free as per transportation price will pay to you',
+  },
+  'split-ac|1.5 Ton': {
+    monthly: 3250,
+    quarterly: 13000,
+    halfYearly: 14500,
+    yearly: 18800,
+    fourMonth: 13000,
+    sixMonth: 14500,
+    twelveMonth: 18800,
+    plans: [
+      { key: '4', label: '4 Month Package', price: 13000, days: 120, isPopular: true },
+      { key: '6', label: '6 Month Package', price: 14500, days: 180 },
+      { key: '12', label: '12 Month Package', price: 18800, days: 360 },
+    ],
+    note: 'All brands same price · Shipping will not be free as per transportation price will pay to you',
+  },
+  'split-ac|2 Ton': {
+    monthly: 3500,
+    quarterly: 14000,
+    halfYearly: 15500,
+    yearly: 19800,
+    fourMonth: 14000,
+    sixMonth: 15500,
+    twelveMonth: 19800,
+    plans: [
+      { key: '4', label: '4 Month Package', price: 14000, days: 120, isPopular: true },
+      { key: '6', label: '6 Month Package', price: 15500, days: 180 },
+      { key: '12', label: '12 Month Package', price: 19800, days: 360 },
+    ],
+    note: 'All brands same price · Shipping will not be free as per transportation price will pay to you',
+  },
+  'split-ac|3 Ton': {
+    monthly: 0,
+    quarterly: 0,
+    halfYearly: 0,
+    yearly: 0,
+    isComingSoon: true,
+  },
+
+  /* ===== Split Inverter AC (Sheet: replace name by Split invertor Ac) ===== */
+  'inverter-ac|1 Ton': {
+    monthly: 4125,
+    quarterly: 16500,
+    halfYearly: 18500,
+    yearly: 20500,
+    fourMonth: 16500,
+    sixMonth: 18500,
+    twelveMonth: 20500,
+    plans: [
+      { key: '4', label: '4 Month Package', price: 16500, days: 120, isPopular: true },
+      { key: '6', label: '6 Month Package', price: 18500, days: 180 },
+      { key: '12', label: '12 Month Package', price: 20500, days: 360 },
+    ],
+    note: 'Split Inverter AC · Energy efficient 5-star inverter · Shipping will not be free as per transportation price',
+  },
+  'inverter-ac|1.5 Ton': {
+    monthly: 4450,
+    quarterly: 17800,
+    halfYearly: 19600,
+    yearly: 21500,
+    fourMonth: 17800,
+    sixMonth: 19600,
+    twelveMonth: 21500,
+    plans: [
+      { key: '4', label: '4 Month Package', price: 17800, days: 120, isPopular: true },
+      { key: '6', label: '6 Month Package', price: 19600, days: 180 },
+      { key: '12', label: '12 Month Package', price: 21500, days: 360 },
+    ],
+    note: 'Split Inverter AC · Energy efficient 5-star inverter · Shipping will not be free as per transportation price',
+  },
+  'inverter-ac|2 Ton': {
+    monthly: 4650,
+    quarterly: 18600,
+    halfYearly: 20700,
+    yearly: 23300,
+    fourMonth: 18600,
+    sixMonth: 20700,
+    twelveMonth: 23300,
+    plans: [
+      { key: '4', label: '4 Month Package', price: 18600, days: 120, isPopular: true },
+      { key: '6', label: '6 Month Package', price: 20700, days: 180 },
+      { key: '12', label: '12 Month Package', price: 23300, days: 360 },
+    ],
+    note: 'Split Inverter AC · Energy efficient 5-star inverter · Shipping will not be free as per transportation price',
+  },
+
+  /* ===== Tower AC (Sheet: 1 Month, 2 Months, 3 Months, Daily ₹5,000) ===== */
+  'tower-ac|2.5 Ton': {
+    monthly: 24999,
+    quarterly: 58000,
+    halfYearly: 116000,
+    yearly: 232000,
+    daily: 5000,
+    oneMonth: 24999,
+    twoMonth: 45000,
+    threeMonth: 58000,
+    plans: [
+      { key: '1day', label: '1 Day', price: 5000, days: 1 },
+      { key: '1', label: '1 Month', price: 24999, days: 30, isPopular: true },
+      { key: '2', label: '2 Months', price: 45000, days: 60 },
+      { key: '3', label: '3 Months', price: 58000, days: 90 },
+    ],
+    note: 'Transport extra on daily hire · Commercial grade floor-standing AC',
+  },
+  'tower-ac|3 Ton': {
+    monthly: 29999,
+    quarterly: 63333,
+    halfYearly: 126666,
+    yearly: 253332,
+    daily: 5000,
+    oneMonth: 29999,
+    twoMonth: 49999,
+    threeMonth: 63333,
+    plans: [
+      { key: '1day', label: '1 Day', price: 5000, days: 1 },
+      { key: '1', label: '1 Month', price: 29999, days: 30, isPopular: true },
+      { key: '2', label: '2 Months', price: 49999, days: 60 },
+      { key: '3', label: '3 Months', price: 63333, days: 90 },
+    ],
+    note: 'Transport extra on daily hire · Commercial grade floor-standing AC',
+  },
+  'tower-ac|4 Ton': {
+    monthly: 33999,
+    quarterly: 65999,
+    halfYearly: 131998,
+    yearly: 263996,
+    daily: 5000,
+    oneMonth: 33999,
+    twoMonth: 55999,
+    threeMonth: 65999,
+    plans: [
+      { key: '1day', label: '1 Day', price: 5000, days: 1 },
+      { key: '1', label: '1 Month', price: 33999, days: 30, isPopular: true },
+      { key: '2', label: '2 Months', price: 55999, days: 60 },
+      { key: '3', label: '3 Months', price: 65999, days: 90 },
+    ],
+    note: 'Transport extra on daily hire · Commercial grade floor-standing AC',
+  },
+  'tower-ac|2 Ton': {
+    monthly: 0,
+    quarterly: 0,
+    halfYearly: 0,
+    yearly: 0,
+    isComingSoon: true,
+  },
+
+  /* ===== Portable AC (Sheet: 4/6/12 Month, Daily hire) ===== */
+  'portable-ac|1 Ton': {
+    monthly: 3750,
+    quarterly: 11250,
+    halfYearly: 22500,
+    yearly: 28500,
+    daily: 2000,
+    fourMonth: 15000,
+    sixMonth: 22500,
+    twelveMonth: 28500,
+    plans: [
+      { key: '1day', label: '1 Day', price: 2000, days: 1 },
+      { key: '4', label: '4 Month Package', price: 15000, days: 120, isPopular: true },
+      { key: '6', label: '6 Month Package', price: 22500, days: 180 },
+      { key: '12', label: '12 Month Package', price: 28500, days: 360 },
+    ],
+    note: 'Transportation not included · No installation needed · Easy roll casters',
+  },
+  'portable-ac|1.5 Ton': {
+    monthly: 4375,
+    quarterly: 13125,
+    halfYearly: 25500,
+    yearly: 29500,
+    daily: 2500,
+    fourMonth: 17500,
+    sixMonth: 25500,
+    twelveMonth: 29500,
+    plans: [
+      { key: '1day', label: '1 Day', price: 2500, days: 1 },
+      { key: '4', label: '4 Month Package', price: 17500, days: 120, isPopular: true },
+      { key: '6', label: '6 Month Package', price: 25500, days: 180 },
+      { key: '12', label: '12 Month Package', price: 29500, days: 360 },
+    ],
+    note: 'Transportation not included · No installation needed · Easy roll casters',
+  },
+
+  /* ===== Cassette AC (Sheet: 1 Month, 2 Months, 3 Months, Installation Included) ===== */
+  'cassette-ac|2 Ton': {
+    monthly: 30999,
+    quarterly: 60999,
+    halfYearly: 120000,
+    yearly: 240000,
+    oneMonth: 30999,
+    twoMonth: 40000,
+    threeMonth: 60999,
+    plans: [
+      { key: '1', label: '1 Month', price: 30999, days: 30, isPopular: true },
+      { key: '2', label: '2 Months', price: 40000, days: 60 },
+      { key: '3', label: '3 Months', price: 60999, days: 90 },
+    ],
+    note: 'Installation included · Transportation extra · 4-way airflow ceiling cassette',
+  },
+  'cassette-ac|3 Ton': {
+    monthly: 35999,
+    quarterly: 65999,
+    halfYearly: 130000,
+    yearly: 260000,
+    oneMonth: 35999,
+    twoMonth: 45000,
+    threeMonth: 65999,
+    plans: [
+      { key: '1', label: '1 Month', price: 35999, days: 30, isPopular: true },
+      { key: '2', label: '2 Months', price: 45000, days: 60 },
+      { key: '3', label: '3 Months', price: 65999, days: 90 },
+    ],
+    note: 'Installation included · Transportation extra · 4-way airflow ceiling cassette',
+  },
+  'cassette-ac|4 Ton': {
+    monthly: 40999,
+    quarterly: 69000,
+    halfYearly: 138000,
+    yearly: 276000,
+    oneMonth: 40999,
+    twoMonth: 50000,
+    threeMonth: 69000,
+    plans: [
+      { key: '1', label: '1 Month', price: 40999, days: 30, isPopular: true },
+      { key: '2', label: '2 Months', price: 50000, days: 60 },
+      { key: '3', label: '3 Months', price: 69000, days: 90 },
+    ],
+    note: 'Installation included · Transportation extra · 4-way airflow ceiling cassette',
+  },
+
+  /* ===== Ductable AC (Sheet: Remove Ductable) ===== */
+  'ductable-ac': {
+    monthly: 0,
+    quarterly: 0,
+    halfYearly: 0,
+    yearly: 0,
+    isComingSoon: true,
+  },
+
+  /* ===== Air Coolers (Sheet: 20L, 25L, 30L, 40L, 65L, 80L, Jumbo 80L, 90L, 100L, 120L) ===== */
+  'desert-cooler|20L': {
+    monthly: 1000,
+    quarterly: 3000,
+    halfYearly: 4800,
+    yearly: 6200,
+    daily: 300,
+    oneMonth: 1000,
+    fourMonth: 3000,
+    sixMonth: 4800,
+    twelveMonth: 6200,
+    plans: [
+      { key: '1day', label: '1 Day', price: 300, days: 1 },
+      { key: '1', label: '1 Month', price: 1000, days: 30 },
+      { key: '4', label: '4 Month Package', price: 3000, days: 120, isPopular: true },
+      { key: '6', label: '6 Month Package', price: 4800, days: 180 },
+      { key: '12', label: '12 Month Package', price: 6200, days: 360 },
+    ],
+    note: 'Transportation not included · High-efficiency cooling pads',
+  },
+  'desert-cooler|25L': {
+    monthly: 1200,
+    quarterly: 3500,
+    halfYearly: 5500,
+    yearly: 7200,
+    daily: 400,
+    oneMonth: 1200,
+    fourMonth: 3500,
+    sixMonth: 5500,
+    twelveMonth: 7200,
+    plans: [
+      { key: '1day', label: '1 Day', price: 400, days: 1 },
+      { key: '1', label: '1 Month', price: 1200, days: 30 },
+      { key: '4', label: '4 Month Package', price: 3500, days: 120, isPopular: true },
+      { key: '6', label: '6 Month Package', price: 5500, days: 180 },
+      { key: '12', label: '12 Month Package', price: 7200, days: 360 },
+    ],
+    note: 'Transportation not included · High-efficiency cooling pads',
+  },
+  'desert-cooler|30L': {
+    monthly: 1400,
+    quarterly: 4000,
+    halfYearly: 6000,
+    yearly: 7800,
+    daily: 500,
+    oneMonth: 1400,
+    fourMonth: 4000,
+    sixMonth: 6000,
+    twelveMonth: 7800,
+    plans: [
+      { key: '1day', label: '1 Day', price: 500, days: 1 },
+      { key: '1', label: '1 Month', price: 1400, days: 30 },
+      { key: '4', label: '4 Month Package', price: 4000, days: 120, isPopular: true },
+      { key: '6', label: '6 Month Package', price: 6000, days: 180 },
+      { key: '12', label: '12 Month Package', price: 7800, days: 360 },
+    ],
+    note: 'Transportation not included · High-efficiency cooling pads',
+  },
+  'desert-cooler|40L': {
+    monthly: 1600,
+    quarterly: 4500,
+    halfYearly: 6500,
+    yearly: 8200,
+    daily: 600,
+    oneMonth: 1600,
+    fourMonth: 4500,
+    sixMonth: 6500,
+    twelveMonth: 8200,
+    plans: [
+      { key: '1day', label: '1 Day', price: 600, days: 1 },
+      { key: '1', label: '1 Month', price: 1600, days: 30 },
+      { key: '4', label: '4 Month Package', price: 4500, days: 120, isPopular: true },
+      { key: '6', label: '6 Month Package', price: 6500, days: 180 },
+      { key: '12', label: '12 Month Package', price: 8200, days: 360 },
+    ],
+    note: 'Transportation not included · High-efficiency cooling pads',
+  },
+  'desert-cooler|65L': {
+    monthly: 1700,
+    quarterly: 5400,
+    halfYearly: 6900,
+    yearly: 8500,
+    daily: 700,
+    oneMonth: 1700,
+    fourMonth: 5400,
+    sixMonth: 6900,
+    twelveMonth: 8500,
+    plans: [
+      { key: '1day', label: '1 Day', price: 700, days: 1 },
+      { key: '1', label: '1 Month', price: 1700, days: 30 },
+      { key: '4', label: '4 Month Package', price: 5400, days: 120, isPopular: true },
+      { key: '6', label: '6 Month Package', price: 6900, days: 180 },
+      { key: '12', label: '12 Month Package', price: 8500, days: 360 },
+    ],
+    note: 'Transportation not included · High-efficiency cooling pads',
+  },
+  'desert-cooler|80L': {
+    monthly: 1800,
+    quarterly: 6500,
+    halfYearly: 7500,
+    yearly: 9500,
+    daily: 800,
+    oneMonth: 1800,
+    fourMonth: 6500,
+    sixMonth: 7500,
+    twelveMonth: 9500,
+    plans: [
+      { key: '1day', label: '1 Day', price: 800, days: 1 },
+      { key: '1', label: '1 Month', price: 1800, days: 30 },
+      { key: '4', label: '4 Month Package', price: 6500, days: 120, isPopular: true },
+      { key: '6', label: '6 Month Package', price: 7500, days: 180 },
+      { key: '12', label: '12 Month Package', price: 9500, days: 360 },
+    ],
+    note: 'Transportation not included · High-efficiency cooling pads',
+  },
+  'commercial-cooler|Jumbo 80L': {
+    monthly: 4000,
+    quarterly: 8000,
+    halfYearly: 10500,
+    yearly: 12500,
+    daily: 1500,
+    oneMonth: 4000,
+    fourMonth: 8000,
+    sixMonth: 10500,
+    twelveMonth: 12500,
+    plans: [
+      { key: '1day', label: '1 Day', price: 1500, days: 1 },
+      { key: '1', label: '1 Month', price: 4000, days: 30 },
+      { key: '4', label: '4 Month Package', price: 8000, days: 120, isPopular: true },
+      { key: '6', label: '6 Month Package', price: 10500, days: 180 },
+      { key: '12', label: '12 Month Package', price: 12500, days: 360 },
+    ],
+    note: 'Transportation not included · High-capacity commercial cooler',
+  },
+  'commercial-cooler|Jumbo 90L': {
+    monthly: 4500,
+    quarterly: 9000,
+    halfYearly: 11000,
+    yearly: 13000,
+    daily: 1700,
+    oneMonth: 4500,
+    fourMonth: 9000,
+    sixMonth: 11000,
+    twelveMonth: 13000,
+    plans: [
+      { key: '1day', label: '1 Day', price: 1700, days: 1 },
+      { key: '1', label: '1 Month', price: 4500, days: 30 },
+      { key: '4', label: '4 Month Package', price: 9000, days: 120, isPopular: true },
+      { key: '6', label: '6 Month Package', price: 11000, days: 180 },
+      { key: '12', label: '12 Month Package', price: 13000, days: 360 },
+    ],
+    note: 'Transportation not included · High-capacity commercial cooler',
+  },
+  'commercial-cooler|Jumbo 100L': {
+    monthly: 5000,
+    quarterly: 10000,
+    halfYearly: 12500,
+    yearly: 13500,
+    daily: 2700,
+    oneMonth: 5000,
+    fourMonth: 10000,
+    sixMonth: 12500,
+    twelveMonth: 13500,
+    plans: [
+      { key: '1day', label: '1 Day', price: 2700, days: 1 },
+      { key: '1', label: '1 Month', price: 5000, days: 30 },
+      { key: '4', label: '4 Month Package', price: 10000, days: 120, isPopular: true },
+      { key: '6', label: '6 Month Package', price: 12500, days: 180 },
+      { key: '12', label: '12 Month Package', price: 13500, days: 360 },
+    ],
+    note: 'Transportation not included · High-capacity commercial cooler',
+  },
+  'commercial-cooler|Jumbo 120L': {
+    monthly: 5500,
+    quarterly: 11000,
+    halfYearly: 13000,
+    yearly: 14000,
+    daily: 3000,
+    oneMonth: 5500,
+    fourMonth: 11000,
+    sixMonth: 13000,
+    twelveMonth: 14000,
+    plans: [
+      { key: '1day', label: '1 Day', price: 3000, days: 1 },
+      { key: '1', label: '1 Month', price: 5500, days: 30 },
+      { key: '4', label: '4 Month Package', price: 11000, days: 120, isPopular: true },
+      { key: '6', label: '6 Month Package', price: 13000, days: 180 },
+      { key: '12', label: '12 Month Package', price: 14000, days: 360 },
+    ],
+    note: 'Transportation not included · High-capacity commercial cooler',
+  },
+};
+
+/** Rate card lookup: exact `sub|capacity` first, then normalized capacity, then flat `sub`. */
+function explicitPrice(sub: string, capacityLabel: string): ExplicitPrice | undefined {
+  if (EXPLICIT_PRICING[`${sub}|${capacityLabel}`]) return EXPLICIT_PRICING[`${sub}|${capacityLabel}`];
+  const cleanCap = capacityLabel.replace(' Smart Portable', '').replace(' Compact Portable', '').trim();
+  if (EXPLICIT_PRICING[`${sub}|${cleanCap}`]) return EXPLICIT_PRICING[`${sub}|${cleanCap}`];
+  return EXPLICIT_PRICING[sub];
+}
+
+/* ===========================================================================
  *   CATALOG — drives the auto-generated PRODUCTS array.
  *   =========================================================================
  *
@@ -280,279 +1026,276 @@ interface Catalog {
   caps: Array<{ v: number; l: string }>;
   brands: string[];
   features: string[];
+  /** Optional refundable security deposit in INR (default 0). */
+  deposit?: number;
+  isComingSoon?: boolean;
 }
 
 const CATALOG: Catalog[] = [
   /* ===== 1. Air Conditioners ===== */
   { category: 'air-conditioners', sub: 'window-ac', label: 'Window AC', type: 'Window AC', img: IMG.acWindow, img2: IMG.acFallback, energy: '3 Star', warranty: '1 Year',
-    caps: [{ v: 0.75, l: '0.75 Ton' }, { v: 1, l: '1 Ton' }, { v: 1.5, l: '1.5 Ton' }, { v: 2, l: '2 Ton' }],
+    caps: [{ v: 1, l: '1 Ton' }, { v: 1.5, l: '1.5 Ton' }, { v: 2, l: '2 Ton' }, { v: 0.75, l: '0.75 Ton' }],
     brands: ['Voltas', 'LG', 'Samsung', 'Daikin', 'Blue Star', 'Hitachi', 'Panasonic', 'Carrier', 'Lloyd', 'Whirlpool'],
     features: ['Turbo cooling', 'Anti-bacteria filter', 'Eco-friendly R-32 refrigerant', 'Sleep mode', 'Auto restart'] },
   { category: 'air-conditioners', sub: 'split-ac', label: 'Split AC', type: 'Split AC', img: IMG.acSplit, img2: IMG.acFallback, energy: '5 Star', warranty: '1 Year',
     caps: [{ v: 1, l: '1 Ton' }, { v: 1.5, l: '1.5 Ton' }, { v: 2, l: '2 Ton' }, { v: 3, l: '3 Ton' }],
     brands: ['Voltas', 'LG', 'Samsung', 'Daikin', 'Blue Star', 'Hitachi', 'Panasonic', 'Carrier', 'Lloyd', 'Whirlpool'],
     features: ['Wi-Fi enabled', 'Convertible modes', 'Anti-corrosion copper condenser', 'Turbo cooling', 'Self-clean'] },
-  { category: 'air-conditioners', sub: 'inverter-ac', label: 'Inverter Split AC', type: 'Inverter Split AC', img: IMG.acInverter, img2: IMG.acFallback, energy: '5 Star', warranty: '1 Year',
+  { category: 'air-conditioners', sub: 'inverter-ac', label: 'Split Inverter AC', type: 'Split Inverter AC', img: IMG.acInverter, img2: IMG.acFallback, energy: '5 Star', warranty: '1 Year',
     caps: [{ v: 1, l: '1 Ton' }, { v: 1.5, l: '1.5 Ton' }, { v: 2, l: '2 Ton' }],
     brands: ['Voltas', 'LG', 'Samsung', 'Daikin', 'Blue Star', 'Hitachi', 'Panasonic', 'Carrier', 'Lloyd', 'Whirlpool'],
     features: ['Inverter compressor', '5 Star energy rating', '10-year compressor warranty', 'Wi-Fi smart control', 'Silent operation'] },
-  { category: 'air-conditioners', sub: 'non-inverter-ac', label: 'Non-Inverter AC', type: 'Non-Inverter AC', img: IMG.acNonInverter, img2: IMG.acFallback, energy: '3 Star', warranty: '1 Year',
-    caps: [{ v: 1, l: '1 Ton' }, { v: 1.5, l: '1.5 Ton' }, { v: 2, l: '2 Ton' }],
-    brands: ['Voltas', 'LG', 'Samsung', 'Daikin', 'Blue Star', 'Hitachi'],
-    features: ['Fixed speed compressor', 'Eco mode', 'Sleep mode', 'Anti-bacteria filter', 'Turbo cooling'] },
   { category: 'air-conditioners', sub: 'tower-ac', label: 'Tower AC', type: 'Commercial Tower AC', img: IMG.acTower, img2: IMG.acFallback, energy: '3 Star', warranty: '1 Year',
-    caps: [{ v: 2, l: '2 Ton' }, { v: 2.5, l: '2.5 Ton' }, { v: 3, l: '3 Ton' }, { v: 4, l: '4 Ton' }],
+    caps: [{ v: 2.5, l: '2.5 Ton' }, { v: 3, l: '3 Ton' }, { v: 4, l: '4 Ton' }, { v: 2, l: '2 Ton' }],
     brands: ['Voltas', 'LG', 'Daikin', 'Blue Star', 'Hitachi', 'Carrier'],
     features: ['Floor-standing design', 'Wide air throw', 'Cools large halls', 'Heavy-duty compressor', 'Remote control'] },
   { category: 'air-conditioners', sub: 'portable-ac', label: 'Portable AC', type: 'Portable AC', img: IMG.acPortable, img2: IMG.acFallback, energy: '3 Star', warranty: '1 Year',
-    caps: [{ v: 1, l: '1 Ton Smart Portable' }, { v: 1.5, l: '1.5 Ton Compact Portable' }],
+    caps: [{ v: 1, l: '1 Ton' }, { v: 1.5, l: '1.5 Ton' }],
     brands: ['Blue Star', 'LG', 'Voltas', 'Whirlpool'],
     features: ['No installation required', 'Self-evaporative', '4-in-1 modes', 'Easy-roll casters', 'Window kit included'] },
   { category: 'air-conditioners', sub: 'cassette-ac', label: 'Cassette AC', type: 'Cassette AC', img: IMG.acCassette, img2: IMG.acFallback, energy: '3 Star', warranty: '1 Year',
-    caps: [{ v: 2, l: '2 Ton' }, { v: 3, l: '3 Ton' }, { v: 4, l: '4 Way Cassette' }],
+    caps: [{ v: 2, l: '2 Ton' }, { v: 3, l: '3 Ton' }, { v: 4, l: '4 Ton' }],
     brands: ['Daikin', 'LG', 'Voltas', 'Blue Star', 'Hitachi', 'Carrier'],
     features: ['4-way air swing', 'Ceiling-mounted', 'Wide airflow coverage', 'Inverter compressor', 'Group control'] },
-  { category: 'air-conditioners', sub: 'ductable-ac', label: 'Ductable AC', type: 'Ductable AC', img: IMG.acDuctable, img2: IMG.acFallback, energy: '3 Star', warranty: '1 Year',
+  { category: 'air-conditioners', sub: 'ductable-ac', label: 'Ductable AC', type: 'Ductable AC', img: IMG.acDuctable, img2: IMG.acFallback, energy: '3 Star', warranty: '1 Year', isComingSoon: true,
     caps: [{ v: 2, l: '2 Ton' }, { v: 3, l: '3 Ton' }, { v: 4, l: '4 Ton' }],
     brands: ['Daikin', 'LG', 'Voltas', 'Blue Star', 'Hitachi', 'Carrier'],
     features: ['Ducted installation', 'Commercial-grade', 'Quiet operation', 'Remote monitoring', 'Heavy-duty build'] },
 
   /* ===== 2. Air Coolers ===== */
-  { category: 'air-coolers', sub: 'personal-cooler', label: 'Personal Cooler', type: 'Personal Air Cooler', img: IMG.cooler, img2: IMG.cooler, energy: '5 Star', warranty: '1 Year',
+  { category: 'air-coolers', sub: 'personal-cooler', label: 'Personal Cooler', type: 'Personal Air Cooler', img: IMG.cooler, img2: IMG.cooler, energy: '5 Star', warranty: '1 Year', isComingSoon: true,
     caps: [{ v: 7, l: 'Mini' }, { v: 12, l: 'Portable' }, { v: 18, l: 'Personal' }],
     brands: ['Symphony', 'Bajaj', 'Crompton', 'Havells', 'Kenstar', 'Orient'],
     features: ['Compact design', 'Low power', 'Honeycomb pads', 'Castor wheels', 'Ice chamber'] },
   { category: 'air-coolers', sub: 'desert-cooler', label: 'Desert Cooler', type: 'Desert Air Cooler', img: IMG.cooler, img2: IMG.cooler, energy: '4 Star', warranty: '1 Year',
-    caps: [{ v: 20, l: '20L' }, { v: 25, l: '25L' }, { v: 35, l: '35L' }, { v: 40, l: '40L' },
-           { v: 45, l: '45L' }, { v: 50, l: '50L' }, { v: 60, l: '60L' }, { v: 65, l: '65L' },
-           { v: 75, l: '75L' }, { v: 90, l: '90L' }, { v: 120, l: '120L' }, { v: 150, l: '150L' }],
+    caps: [{ v: 20, l: '20L' }, { v: 25, l: '25L' }, { v: 30, l: '30L' }, { v: 40, l: '40L' }, { v: 65, l: '65L' }, { v: 80, l: '80L' }],
     brands: ['Symphony', 'Bajaj', 'Crompton', 'Havells', 'Kenstar', 'Orient'],
     features: ['High air delivery', 'Wood-wool cooling pads', 'Large tank', 'Auto-fill option', 'Inverter compatible'] },
-  { category: 'air-coolers', sub: 'tower-cooler', label: 'Tower Cooler', type: 'Tower Cooler', img: IMG.cooler, img2: IMG.cooler, energy: '4 Star', warranty: '1 Year',
+  { category: 'air-coolers', sub: 'tower-cooler', label: 'Tower Cooler', type: 'Tower Cooler', img: IMG.cooler, img2: IMG.cooler, energy: '4 Star', warranty: '1 Year', isComingSoon: true,
     caps: [{ v: 20, l: 'Slim Tower' }, { v: 30, l: 'Premium Tower' }, { v: 40, l: 'Premium Tower+' }],
     brands: ['Symphony', 'Bajaj', 'Crompton', 'Havells', 'Orient'],
     features: ['Vertical slim', 'Space-saving', 'Remote control', 'Honeycomb cooling', 'Multi-stage speed'] },
-  { category: 'air-coolers', sub: 'window-cooler', label: 'Window Cooler', type: 'Window Cooler', img: IMG.cooler, img2: IMG.cooler, energy: '3 Star', warranty: '1 Year',
+  { category: 'air-coolers', sub: 'window-cooler', label: 'Window Cooler', type: 'Window Cooler', img: IMG.cooler, img2: IMG.cooler, energy: '3 Star', warranty: '1 Year', isComingSoon: true,
     caps: [{ v: 30, l: 'Plastic Window' }, { v: 50, l: 'Metal Window' }, { v: 70, l: 'Metal Window+' }],
     brands: ['Symphony', 'Bajaj', 'Crompton', 'Havells', 'Orient'],
     features: ['Window mounting', 'Powerful airflow', 'Durable body', 'Easy maintenance', 'Multiple speed'] },
-  { category: 'air-coolers', sub: 'commercial-cooler', label: 'Commercial Cooler', type: 'Commercial Air Cooler', img: IMG.cooler, img2: IMG.cooler, energy: '3 Star', warranty: '1 Year',
-    caps: [{ v: 100, l: 'Jumbo' }, { v: 150, l: 'Industrial' }],
+  { category: 'air-coolers', sub: 'commercial-cooler', label: 'Commercial Jumbo Cooler', type: 'Jumbo Air Cooler', img: IMG.cooler, img2: IMG.cooler, energy: '3 Star', warranty: '1 Year',
+    caps: [{ v: 80, l: 'Jumbo 80L' }, { v: 90, l: 'Jumbo 90L' }, { v: 100, l: 'Jumbo 100L' }, { v: 120, l: 'Jumbo 120L' }],
     brands: ['Symphony', 'Bajaj', 'Crompton', 'Havells'],
     features: ['High-capacity cooling', 'Industrial-grade', 'Wide coverage', 'Heavy-duty motor', 'Continuous operation'] },
-  { category: 'air-coolers', sub: 'smart-air-cooler', label: 'Smart Air Cooler', type: 'Smart Air Cooler', img: IMG.cooler, img2: IMG.cooler, energy: '4 Star', warranty: '1 Year',
+  { category: 'air-coolers', sub: 'smart-air-cooler', label: 'Smart Air Cooler', type: 'Smart Air Cooler', img: IMG.cooler, img2: IMG.cooler, energy: '4 Star', warranty: '1 Year', isComingSoon: true,
     caps: [{ v: 40, l: 'WiFi Cooler' }, { v: 60, l: 'Remote Control Cooler' }],
     brands: ['Symphony', 'Bajaj', 'Crompton', 'Havells'],
     features: ['Wi-Fi enabled', 'Voice assistant', 'App control', 'Auto humidity control', 'Programmable timer'] },
 
   /* ===== 3. Washing Machines ===== */
-  { category: 'washing-machines', sub: 'front-load-washer', label: 'Front Load Fully Automatic', type: 'Front Load Fully Automatic', img: IMG.washingFront, img2: IMG.washingFront, energy: '5 Star', warranty: '2 Years',
+  { category: 'washing-machines', sub: 'front-load-washer', label: 'Front Load Fully Automatic', type: 'Front Load Fully Automatic', img: IMG.washingFront, img2: IMG.washingFront, energy: '5 Star', warranty: '2 Years', isComingSoon: true,
     caps: [{ v: 6, l: '6 Kg' }, { v: 7, l: '7 Kg' }, { v: 8, l: '8 Kg' }, { v: 9, l: '9 Kg' }],
     brands: ['LG', 'Samsung', 'IFB', 'Whirlpool', 'Bosch', 'Panasonic', 'Godrej', 'Haier'],
     features: ['Inverter direct drive', 'Steam wash', 'Anti-bacterial cycle', 'Smart diagnosis', '15+ wash programs'] },
-  { category: 'washing-machines', sub: 'top-load-washer', label: 'Top Load Fully Automatic', type: 'Top Load Fully Automatic', img: IMG.washingTop, img2: IMG.washingTop, energy: '5 Star', warranty: '2 Years',
+  { category: 'washing-machines', sub: 'top-load-washer', label: 'Top Load Fully Automatic', type: 'Top Load Fully Automatic', img: IMG.washingTop, img2: IMG.washingTop, energy: '5 Star', warranty: '2 Years', isComingSoon: true,
     caps: [{ v: 6, l: '6 Kg' }, { v: 7, l: '7 Kg' }, { v: 8, l: '8 Kg' }, { v: 10, l: '10 Kg' }],
     brands: ['LG', 'Samsung', 'IFB', 'Whirlpool', 'Bosch', 'Panasonic', 'Godrej', 'Haier'],
     features: ['Turbo drum', 'Punch+ 3 waterfall', 'Auto tub clean', 'Anti-rust body', 'Smart inverter'] },
-  { category: 'washing-machines', sub: 'semi-automatic-washer', label: 'Semi Automatic', type: 'Semi Automatic', img: IMG.washingSemi, img2: IMG.washingSemi, energy: '4 Star', warranty: '2 Years',
+  { category: 'washing-machines', sub: 'semi-automatic-washer', label: 'Semi Automatic', type: 'Semi Automatic', img: IMG.washingSemi, img2: IMG.washingSemi, energy: '4 Star', warranty: '2 Years', isComingSoon: true,
     caps: [{ v: 6.5, l: '6.5 Kg' }, { v: 7.5, l: '7.5 Kg' }, { v: 8, l: '8 Kg' }, { v: 9, l: '9 Kg' }],
     brands: ['LG', 'Samsung', 'Whirlpool', 'Panasonic', 'Godrej', 'Haier'],
     features: ['Two-tub design', 'High spin motor', 'Lint filter', 'Buzzer end indicator', 'Rust-proof body'] },
 
   /* ===== 4. Refrigerators ===== */
-  { category: 'refrigerators', sub: 'single-door-fridge', label: 'Single Door', type: 'Single Door', img: IMG.fridgeSingle, img2: IMG.fridgeDouble, energy: '4 Star', warranty: '1 Year',
+  { category: 'refrigerators', sub: 'single-door-fridge', label: 'Single Door', type: 'Single Door', img: IMG.fridgeSingle, img2: IMG.fridgeDouble, energy: '4 Star', warranty: '1 Year', isComingSoon: true,
     caps: [{ v: 180, l: '180L' }, { v: 190, l: '190L' }, { v: 200, l: '200L' }],
     brands: ['LG', 'Samsung', 'Whirlpool', 'Haier', 'Godrej', 'Panasonic', 'Voltas Beko'],
     features: ['Direct cool', 'Honeycomb moisture lock', 'Large crisper', 'Anti-bacterial gasket', 'Insulated capillary'] },
-  { category: 'refrigerators', sub: 'double-door-fridge', label: 'Double Door', type: 'Double Door (Frost Free)', img: IMG.fridgeDouble, img2: IMG.fridgeDouble, energy: '4 Star', warranty: '1 Year',
+  { category: 'refrigerators', sub: 'double-door-fridge', label: 'Double Door', type: 'Double Door (Frost Free)', img: IMG.fridgeDouble, img2: IMG.fridgeDouble, energy: '4 Star', warranty: '1 Year', isComingSoon: true,
     caps: [{ v: 240, l: '240L' }, { v: 260, l: '260L' }, { v: 300, l: '300L' }],
     brands: ['LG', 'Samsung', 'Whirlpool', 'Haier', 'Godrej', 'Panasonic', 'Voltas Beko'],
     features: ['Frost free', 'Multi air flow', 'Smart inverter compressor', 'Large vegetable box', 'Humidity controller'] },
-  { category: 'refrigerators', sub: 'triple-door-fridge', label: 'Triple Door', type: 'Triple Door', img: IMG.fridgeTriple, img2: IMG.fridgeDouble, energy: '4 Star', warranty: '1 Year',
+  { category: 'refrigerators', sub: 'triple-door-fridge', label: 'Triple Door', type: 'Triple Door', img: IMG.fridgeTriple, img2: IMG.fridgeDouble, energy: '4 Star', warranty: '1 Year', isComingSoon: true,
     caps: [{ v: 300, l: '300L' }, { v: 350, l: '350L' }],
     brands: ['LG', 'Samsung', 'Whirlpool', 'Haier'],
     features: ['Triple-zone cooling', 'Independent compartments', 'Smart inverter', 'Energy efficient', 'Toughened glass shelves'] },
-  { category: 'refrigerators', sub: 'side-by-side-fridge', label: 'Side by Side', type: 'Side-by-Side', img: IMG.fridgeSideBySide, img2: IMG.fridgeDouble, energy: '4 Star', warranty: '1 Year',
+  { category: 'refrigerators', sub: 'side-by-side-fridge', label: 'Side by Side', type: 'Side-by-Side', img: IMG.fridgeSideBySide, img2: IMG.fridgeDouble, energy: '4 Star', warranty: '1 Year', isComingSoon: true,
     caps: [{ v: 500, l: '500L' }, { v: 600, l: '600L' }],
     brands: ['LG', 'Samsung', 'Whirlpool', 'Haier'],
     features: ['Side-by-side doors', 'Water & ice dispenser', 'Smart diagnosis', 'Wide storage', 'Frost free'] },
-  { category: 'refrigerators', sub: 'french-door-fridge', label: 'French Door', type: 'French Door', img: IMG.fridgeFrench, img2: IMG.fridgeDouble, energy: '5 Star', warranty: '1 Year',
+  { category: 'refrigerators', sub: 'french-door-fridge', label: 'French Door', type: 'French Door', img: IMG.fridgeFrench, img2: IMG.fridgeDouble, energy: '5 Star', warranty: '1 Year', isComingSoon: true,
     caps: [{ v: 600, l: 'Premium Refrigerator' }],
     brands: ['LG', 'Samsung', 'Whirlpool'],
     features: ['Multi-door design', 'InstaView panel', 'Linear inverter', 'UVnano dispenser', 'Smart ThinQ'] },
-  { category: 'refrigerators', sub: 'mini-fridge', label: 'Mini Refrigerator', type: 'Mini Refrigerator', img: IMG.fridgeSingle, img2: IMG.fridgeSingle, energy: '4 Star', warranty: '1 Year',
+  { category: 'refrigerators', sub: 'mini-fridge', label: 'Mini Refrigerator', type: 'Mini Refrigerator', img: IMG.fridgeSingle, img2: IMG.fridgeSingle, energy: '4 Star', warranty: '1 Year', isComingSoon: true,
     caps: [{ v: 45, l: '45L' }, { v: 90, l: '90L' }],
     brands: ['LG', 'Samsung', 'Haier', 'Godrej', 'Whirlpool'],
     features: ['Compact size', 'Cooling retention', 'Low power', 'Portable', 'Toughened glass shelf'] },
-  { category: 'refrigerators', sub: 'deep-freezer', label: 'Deep Freezer', type: 'Deep Freezer', img: IMG.fridgeDouble, img2: IMG.fridgeDouble, energy: '4 Star', warranty: '1 Year',
+  { category: 'refrigerators', sub: 'deep-freezer', label: 'Deep Freezer', type: 'Deep Freezer', img: IMG.fridgeDouble, img2: IMG.fridgeDouble, energy: '4 Star', warranty: '1 Year', isComingSoon: true,
     caps: [{ v: 300, l: 'Horizontal Freezer' }, { v: 500, l: 'Vertical Freezer' }],
     brands: ['Whirlpool', 'Haier', 'Godrej', 'Voltas Beko'],
     features: ['Fast freeze', 'Heavy-duty compressor', 'Lock & key', 'PUF insulation', 'Wide temperature range'] },
-  { category: 'refrigerators', sub: 'commercial-fridge', label: 'Commercial Refrigerator', type: 'Commercial Refrigerator', img: IMG.fridgeDouble, img2: IMG.fridgeDouble, energy: '3 Star', warranty: '1 Year',
+  { category: 'refrigerators', sub: 'commercial-fridge', label: 'Commercial Refrigerator', type: 'Commercial Refrigerator', img: IMG.fridgeDouble, img2: IMG.fridgeDouble, energy: '3 Star', warranty: '1 Year', isComingSoon: true,
     caps: [{ v: 350, l: 'Display Cooler' }, { v: 400, l: 'Beverage Cooler' }],
     brands: ['Whirlpool', 'Haier', 'Godrej', 'Voltas Beko'],
     features: ['Glass display', 'Bright LED lighting', 'Lockable', 'Continuous cooling', 'Energy-efficient'] },
 
   /* ===== 5. Inverters ===== */
-  { category: 'inverters', sub: 'home-inverter', label: 'Home Inverter', type: 'Home Inverter', img: IMG.inverter, img2: IMG.inverter, energy: '4 Star', warranty: '2 Years',
+  { category: 'inverters', sub: 'home-inverter', label: 'Home Inverter', type: 'Home Inverter', img: IMG.inverter, img2: IMG.inverter, energy: '4 Star', warranty: '2 Years', isComingSoon: true,
     caps: [{ v: 600, l: '600VA' }, { v: 900, l: '900VA' }, { v: 1100, l: '1100VA' }, { v: 1500, l: '1500VA' }, { v: 2000, l: '2000VA' }],
     brands: ['Luminous', 'Microtek', 'Exide', 'Livguard', 'Amaron', 'V-Guard'],
     features: ['Pure sine wave output', 'DSP-based design', 'Smart overload protection', 'LCD display', 'Bypass switch'] },
-  { category: 'inverters', sub: 'pure-sine-wave-inverter', label: 'Pure Sine Wave', type: 'Pure Sine Wave Inverter', img: IMG.inverter, img2: IMG.inverter, energy: '5 Star', warranty: '2 Years',
+  { category: 'inverters', sub: 'pure-sine-wave-inverter', label: 'Pure Sine Wave', type: 'Pure Sine Wave Inverter', img: IMG.inverter, img2: IMG.inverter, energy: '5 Star', warranty: '2 Years', isComingSoon: true,
     caps: [{ v: 1100, l: '1100VA' }, { v: 1500, l: '1500VA' }],
     brands: ['Luminous', 'Microtek', 'Exide', 'Livguard', 'Amaron', 'V-Guard'],
     features: ['Pure sine wave', 'Low harmonic distortion', 'Smart charging', 'MCB protection', 'Digital display'] },
-  { category: 'inverters', sub: 'square-wave-inverter', label: 'Square Wave', type: 'Square Wave Inverter', img: IMG.inverter, img2: IMG.inverter, energy: '3 Star', warranty: '1 Year',
+  { category: 'inverters', sub: 'square-wave-inverter', label: 'Square Wave', type: 'Square Wave Inverter', img: IMG.inverter, img2: IMG.inverter, energy: '3 Star', warranty: '1 Year', isComingSoon: true,
     caps: [{ v: 800, l: 'Budget Inverter' }],
     brands: ['Luminous', 'Microtek', 'V-Guard'],
     features: ['Affordable pricing', 'Basic protection', 'LED indicators', 'Compact body', 'Easy to install'] },
-  { category: 'inverters', sub: 'solar-inverter', label: 'Solar Inverter', type: 'Solar Inverter', img: IMG.inverter, img2: IMG.inverter, energy: '5 Star', warranty: '5 Years',
+  { category: 'inverters', sub: 'solar-inverter', label: 'Solar Inverter', type: 'Solar Inverter', img: IMG.inverter, img2: IMG.inverter, energy: '5 Star', warranty: '5 Years', isComingSoon: true,
     caps: [{ v: 3000, l: 'Hybrid Solar' }, { v: 5000, l: 'Off Grid' }],
     brands: ['Luminous', 'Microtek', 'Exide', 'Livguard', 'V-Guard'],
     features: ['MPPT charger', 'Mobile monitoring', 'Zero grid export', 'IP65 protection', 'Long life cycle'] },
-  { category: 'inverters', sub: 'inverter-battery', label: 'Inverter Battery', type: 'Inverter Battery', img: IMG.inverter, img2: IMG.inverter, energy: '4 Star', warranty: '3 Years',
+  { category: 'inverters', sub: 'inverter-battery', label: 'Inverter Battery', type: 'Inverter Battery', img: IMG.inverter, img2: IMG.inverter, energy: '4 Star', warranty: '3 Years', isComingSoon: true,
     caps: [{ v: 150, l: 'Tall Tubular' }, { v: 220, l: 'Flat Plate' }, { v: 100, l: 'Lithium' }],
     brands: ['Luminous', 'Exide', 'Amaron', 'Livguard'],
     features: ['Long backup', 'Fast charging', 'Low maintenance', 'Tubular plates', 'Spill-proof design'] },
-  { category: 'inverters', sub: 'ups', label: 'UPS', type: 'UPS', img: IMG.inverterPortable, img2: IMG.inverterPortable, energy: '4 Star', warranty: '2 Years',
+  { category: 'inverters', sub: 'ups', label: 'UPS', type: 'UPS', img: IMG.inverterPortable, img2: IMG.inverterPortable, energy: '4 Star', warranty: '2 Years', isComingSoon: true,
     caps: [{ v: 600, l: 'Home UPS' }, { v: 1000, l: 'Office UPS' }],
     brands: ['Microtek', 'Luminous', 'V-Guard'],
     features: ['Zero transfer time', 'Surge protection', 'Smart battery management', 'Compact tower', 'LCD display'] },
 
   /* ===== 6. Geysers ===== */
-  { category: 'geysers', sub: 'instant-geyser', label: 'Instant Geyser', type: 'Instant Water Heater', img: IMG.geyser, img2: IMG.geyserStorage, energy: '5 Star', warranty: '2 Years',
+  { category: 'geysers', sub: 'instant-geyser', label: 'Instant Geyser', type: 'Instant Water Heater', img: IMG.geyser, img2: IMG.geyserStorage, energy: '5 Star', warranty: '2 Years', isComingSoon: true,
     caps: [{ v: 1, l: '1L' }, { v: 2, l: '2L' }, { v: 3, l: '3L' }, { v: 5, l: '5L' }],
     brands: ['AO Smith', 'Havells', 'Bajaj', 'Racold', 'Crompton', 'V-Guard'],
     features: ['Instant heating', 'Copper element', 'LED indicator', 'Auto cut-off', 'Rust-proof'] },
-  { category: 'geysers', sub: 'storage-geyser', label: 'Storage Geyser', type: 'Storage Water Heater', img: IMG.geyserStorage, img2: IMG.geyserStorage, energy: '5 Star', warranty: '5 Years',
+  { category: 'geysers', sub: 'storage-geyser', label: 'Storage Geyser', type: 'Storage Water Heater', img: IMG.geyserStorage, img2: IMG.geyserStorage, energy: '5 Star', warranty: '5 Years', isComingSoon: true,
     caps: [{ v: 10, l: '10L' }, { v: 15, l: '15L' }, { v: 25, l: '25L' }, { v: 35, l: '35L' }],
     brands: ['AO Smith', 'Havells', 'Bajaj', 'Racold', 'Crompton', 'V-Guard'],
     features: ['PUF insulation', 'Adjustable thermostat', 'Multi-function valve', 'Blue glass-lined tank', 'Anti-siphon'] },
-  { category: 'geysers', sub: 'gas-geyser', label: 'Gas Geyser', type: 'Gas Water Heater', img: IMG.geyser, img2: IMG.geyserStorage, energy: '4 Star', warranty: '2 Years',
+  { category: 'geysers', sub: 'gas-geyser', label: 'Gas Geyser', type: 'Gas Water Heater', img: IMG.geyser, img2: IMG.geyserStorage, energy: '4 Star', warranty: '2 Years', isComingSoon: true,
     caps: [{ v: 6, l: '6L' }],
     brands: ['AO Smith', 'Bajaj', 'Havells', 'V-Guard'],
     features: ['LPG compatibility', 'Auto ignition', 'Copper heat exchanger', 'Safety valve', 'Compact'] },
-  { category: 'geysers', sub: 'solar-water-heater', label: 'Solar Water Heater', type: 'Solar Water Heater', img: IMG.geyserStorage, img2: IMG.geyserStorage, energy: '5 Star', warranty: '5 Years',
+  { category: 'geysers', sub: 'solar-water-heater', label: 'Solar Water Heater', type: 'Solar Water Heater', img: IMG.geyserStorage, img2: IMG.geyserStorage, energy: '5 Star', warranty: '5 Years', isComingSoon: true,
     caps: [{ v: 200, l: '200L' }],
     brands: ['AO Smith', 'Havells', 'Racold', 'V-Guard'],
     features: ['ETC collectors', 'Vacuum tube tech', 'Zero electricity cost', 'Eco-friendly', 'Free installation'] },
-  { category: 'geysers', sub: 'smart-geyser', label: 'Smart Geyser', type: 'Smart Water Heater', img: IMG.geyserStorage, img2: IMG.geyserStorage, energy: '5 Star', warranty: '5 Years',
+  { category: 'geysers', sub: 'smart-geyser', label: 'Smart Geyser', type: 'Smart Water Heater', img: IMG.geyserStorage, img2: IMG.geyserStorage, energy: '5 Star', warranty: '5 Years', isComingSoon: true,
     caps: [{ v: 15, l: '15L' }, { v: 25, l: '25L' }],
     brands: ['AO Smith', 'Havells', 'Racold', 'V-Guard'],
     features: ['Wi-Fi enabled', 'Mobile app', 'Voice assistant', 'Auto scheduling', 'Energy tracker'] },
 
   /* ===== 7. Water Purifiers ===== */
-  { category: 'water-purifiers', sub: 'ro-purifier', label: 'RO Water Purifier', type: 'RO Water Purifier', img: IMG.purifier, img2: IMG.purifier, energy: '5 Star', warranty: '1 Year',
+  { category: 'water-purifiers', sub: 'ro-purifier', label: 'RO Water Purifier', type: 'RO Water Purifier', img: IMG.purifier, img2: IMG.purifier, energy: '5 Star', warranty: '1 Year', isComingSoon: true,
     caps: [{ v: 8, l: 'RO + UV' }, { v: 10, l: 'RO + UV + UF' }],
     brands: ['Kent', 'Aquaguard', 'Livpure', 'AO Smith', 'Pureit', 'Blue Star'],
     features: ['Multi-stage purification', 'TDS controller', 'Mineral guard', 'UV sterilization', 'UF filter'] },
-  { category: 'water-purifiers', sub: 'uv-purifier', label: 'UV Purifier', type: 'UV Water Purifier', img: IMG.purifier, img2: IMG.purifier, energy: '5 Star', warranty: '1 Year',
+  { category: 'water-purifiers', sub: 'uv-purifier', label: 'UV Purifier', type: 'UV Water Purifier', img: IMG.purifier, img2: IMG.purifier, energy: '5 Star', warranty: '1 Year', isComingSoon: true,
     caps: [{ v: 8, l: 'UV' }],
     brands: ['Kent', 'Aquaguard', 'Livpure', 'Pureit', 'Blue Star'],
     features: ['UV-C LED', 'Chemical-free', 'Municipal water compatible', 'Compact', 'Auto shut-off'] },
-  { category: 'water-purifiers', sub: 'uf-purifier', label: 'UF Purifier', type: 'UF Water Purifier', img: IMG.purifier, img2: IMG.purifier, energy: '4 Star', warranty: '1 Year',
+  { category: 'water-purifiers', sub: 'uf-purifier', label: 'UF Purifier', type: 'UF Water Purifier', img: IMG.purifier, img2: IMG.purifier, energy: '4 Star', warranty: '1 Year', isComingSoon: true,
     caps: [{ v: 10, l: 'UF' }],
     brands: ['Kent', 'Aquaguard', 'Livpure', 'Pureit', 'Blue Star'],
     features: ['UF membrane', 'No electricity', 'Sediment filter', 'Taste enhancer', 'Compact'] },
-  { category: 'water-purifiers', sub: 'alkaline-copper-purifier', label: 'Alkaline / Copper Purifier', type: 'Alkaline / Copper Water Purifier', img: IMG.purifier, img2: IMG.purifier, energy: '5 Star', warranty: '1 Year',
+  { category: 'water-purifiers', sub: 'alkaline-copper-purifier', label: 'Alkaline / Copper Purifier', type: 'Alkaline / Copper Water Purifier', img: IMG.purifier, img2: IMG.purifier, energy: '5 Star', warranty: '1 Year', isComingSoon: true,
     caps: [{ v: 10, l: 'Alkaline' }, { v: 12, l: 'Copper' }],
     brands: ['Kent', 'Aquaguard', 'Livpure', 'AO Smith', 'Pureit'],
     features: ['Alkaline booster', 'Copper + RO', 'Revitalizer', 'Mineral cartridge', 'pH balance'] },
-  { category: 'water-purifiers', sub: 'smart-purifier', label: 'Smart Purifier', type: 'Smart Water Purifier', img: IMG.purifier, img2: IMG.purifier, energy: '5 Star', warranty: '1 Year',
+  { category: 'water-purifiers', sub: 'smart-purifier', label: 'Smart Purifier', type: 'Smart Water Purifier', img: IMG.purifier, img2: IMG.purifier, energy: '5 Star', warranty: '1 Year', isComingSoon: true,
     caps: [{ v: 12, l: 'Smart' }],
     brands: ['Kent', 'Aquaguard', 'AO Smith', 'Pureit'],
     features: ['Wi-Fi enabled', 'App integration', 'Filter change alert', 'TDS display', 'IoT ready'] },
-  { category: 'water-purifiers', sub: 'commercial-ro', label: 'Commercial RO Plant', type: 'Commercial RO Plant', img: IMG.purifier, img2: IMG.purifier, energy: '4 Star', warranty: '1 Year',
+  { category: 'water-purifiers', sub: 'commercial-ro', label: 'Commercial RO Plant', type: 'Commercial RO Plant', img: IMG.purifier, img2: IMG.purifier, energy: '4 Star', warranty: '1 Year', isComingSoon: true,
     caps: [{ v: 250, l: '250 LPH' }],
     brands: ['Kent', 'Aquaguard', 'Livpure', 'AO Smith', 'Blue Star'],
     features: ['High output', 'Multi-stage filtration', 'Stainless body', 'Auto backwash', 'Industrial pump'] },
-  { category: 'water-purifiers', sub: 'water-dispenser', label: 'Water Dispenser', type: 'Water Dispenser', img: IMG.purifier, img2: IMG.purifier, energy: '4 Star', warranty: '1 Year',
+  { category: 'water-purifiers', sub: 'water-dispenser', label: 'Water Dispenser', type: 'Water Dispenser', img: IMG.purifier, img2: IMG.purifier, energy: '4 Star', warranty: '1 Year', isComingSoon: true,
     caps: [{ v: 5, l: 'Hot & Cold' }, { v: 5, l: 'Bottom Loading' }],
     brands: ['AO Smith', 'Kent', 'Aquaguard', 'Blue Star'],
     features: ['Hot and cold taps', 'Child lock', 'Bottom-loading design', 'Removable drip tray', 'Eco mode'] },
 
   /* ===== 8. Microwave & Ovens ===== */
-  { category: 'microwaves-ovens', sub: 'solo-microwave', label: 'Solo Microwave', type: 'Solo Microwave', img: IMG.microwave, img2: IMG.microwave, energy: '4 Star', warranty: '1 Year',
+  { category: 'microwaves-ovens', sub: 'solo-microwave', label: 'Solo Microwave', type: 'Solo Microwave', img: IMG.microwave, img2: IMG.microwave, energy: '4 Star', warranty: '1 Year', isComingSoon: true,
     caps: [{ v: 20, l: '20L' }, { v: 23, l: '23L' }],
     brands: ['LG', 'IFB', 'Samsung', 'Panasonic', 'Morphy Richards', 'Bajaj'],
     features: ['Reheat & defrost', '5 power levels', 'Mechanical knob', 'Anti-bacterial cavity', 'Child lock'] },
-  { category: 'microwaves-ovens', sub: 'grill-microwave', label: 'Grill Microwave', type: 'Grill Microwave', img: IMG.microwave, img2: IMG.microwave, energy: '4 Star', warranty: '1 Year',
+  { category: 'microwaves-ovens', sub: 'grill-microwave', label: 'Grill Microwave', type: 'Grill Microwave', img: IMG.microwave, img2: IMG.microwave, energy: '4 Star', warranty: '1 Year', isComingSoon: true,
     caps: [{ v: 25, l: '25L' }, { v: 28, l: '28L' }],
     brands: ['LG', 'IFB', 'Samsung', 'Panasonic', 'Bajaj'],
     features: ['Grill rack', 'Combination cooking', 'Auto cook menus', 'Tactile buttons', 'Stainless interior'] },
-  { category: 'microwaves-ovens', sub: 'convection-microwave', label: 'Convection Microwave', type: 'Convection Microwave', img: IMG.microwave, img2: IMG.microwave, energy: '5 Star', warranty: '1 Year',
+  { category: 'microwaves-ovens', sub: 'convection-microwave', label: 'Convection Microwave', type: 'Convection Microwave', img: IMG.microwave, img2: IMG.microwave, energy: '5 Star', warranty: '1 Year', isComingSoon: true,
     caps: [{ v: 28, l: '28L' }, { v: 32, l: '32L' }],
     brands: ['LG', 'IFB', 'Samsung', 'Panasonic', 'Morphy Richards', 'Bajaj'],
     features: ['Convection + grill + microwave', 'Auto cook menus', 'Tact + jog dial', 'Steam clean', 'Multi-stage'] },
-  { category: 'microwaves-ovens', sub: 'otg-oven', label: 'OTG Oven', type: 'OTG Oven', img: IMG.microwave, img2: IMG.microwave, energy: '4 Star', warranty: '1 Year',
+  { category: 'microwaves-ovens', sub: 'otg-oven', label: 'OTG Oven', type: 'OTG Oven', img: IMG.microwave, img2: IMG.microwave, energy: '4 Star', warranty: '1 Year', isComingSoon: true,
     caps: [{ v: 19, l: '19L' }, { v: 30, l: '30L' }, { v: 42, l: '42L' }, { v: 60, l: '60L' }],
     brands: ['Morphy Richards', 'Bajaj', 'Philips', 'Panasonic', 'LG', 'IFB'],
     features: ['Toast, grill, bake', 'Rotisserie', 'Accessories included', 'Temperature control', 'Stay-on timer'] },
-  { category: 'microwaves-ovens', sub: 'built-in-oven', label: 'Built-in Oven', type: 'Electric Built-in Oven', img: IMG.microwave, img2: IMG.microwave, energy: '5 Star', warranty: '2 Years',
+  { category: 'microwaves-ovens', sub: 'built-in-oven', label: 'Built-in Oven', type: 'Electric Built-in Oven', img: IMG.microwave, img2: IMG.microwave, energy: '5 Star', warranty: '2 Years', isComingSoon: true,
     caps: [{ v: 60, l: '60L' }],
     brands: ['LG', 'IFB', 'Samsung', 'Bosch'],
     features: ['Convection heating', 'Multi-rack', 'Air-fry ready', 'Self-cleaning', 'Triple-glazed door'] },
-  { category: 'microwaves-ovens', sub: 'air-fryer-oven', label: 'Air Fryer Oven', type: 'Air Fryer Oven', img: IMG.microwave, img2: IMG.microwave, energy: '4 Star', warranty: '1 Year',
+  { category: 'microwaves-ovens', sub: 'air-fryer-oven', label: 'Air Fryer Oven', type: 'Air Fryer Oven', img: IMG.microwave, img2: IMG.microwave, energy: '4 Star', warranty: '1 Year', isComingSoon: true,
     caps: [{ v: 25, l: '25L' }],
     brands: ['Philips', 'Morphy Richards', 'Bajaj', 'Havells', 'Prestige'],
     features: ['Rapid air technology', 'Oil-free frying', 'Digital presets', 'Non-stick basket', 'Cool-touch handle'] },
 
   /* ===== 9. Room Heaters ===== */
-  { category: 'room-heaters', sub: 'fan-heater', label: 'Fan Heater', type: 'Fan Heater', img: IMG.heater, img2: IMG.heater, energy: '4 Star', warranty: '1 Year',
+  { category: 'room-heaters', sub: 'fan-heater', label: 'Fan Heater', type: 'Fan Heater', img: IMG.heater, img2: IMG.heater, energy: '4 Star', warranty: '1 Year', isComingSoon: true,
     caps: [{ v: 2, l: '2000W' }],
     brands: ['Usha', 'Havells', 'Bajaj', 'Orient', 'Morphy Richards', 'Crompton'],
     features: ['Quick heat-up', 'Cool/warm/hot settings', 'Built-in thermostat', 'Tip-over cut-off', 'Portable handle'] },
-  { category: 'room-heaters', sub: 'quartz-heater', label: 'Quartz Heater', type: 'Quartz Heater', img: IMG.heater, img2: IMG.heater, energy: '4 Star', warranty: '1 Year',
+  { category: 'room-heaters', sub: 'quartz-heater', label: 'Quartz Heater', type: 'Quartz Heater', img: IMG.heater, img2: IMG.heater, energy: '4 Star', warranty: '1 Year', isComingSoon: true,
     caps: [{ v: 2, l: '2000W' }],
     brands: ['Usha', 'Bajaj', 'Orient', 'Havells'],
     features: ['Quartz tubes', 'Instant warmth', 'Two heat settings', 'Tip-over switch', 'Safe-touch grille'] },
-  { category: 'room-heaters', sub: 'halogen-heater', label: 'Halogen Heater', type: 'Halogen Heater', img: IMG.heater, img2: IMG.heater, energy: '4 Star', warranty: '1 Year',
+  { category: 'room-heaters', sub: 'halogen-heater', label: 'Halogen Heater', type: 'Halogen Heater', img: IMG.heater, img2: IMG.heater, energy: '4 Star', warranty: '1 Year', isComingSoon: true,
     caps: [{ v: 3, l: '3-Rod' }],
     brands: ['Usha', 'Bajaj', 'Orient', 'Morphy Richards'],
     features: ['Halogen tubes', 'Three heat settings', 'Oscillating', 'Tip-over safety', 'Silent'] },
-  { category: 'room-heaters', sub: 'oil-filled-radiator', label: 'Oil Filled Radiator', type: 'Oil Filled Radiator', img: IMG.heater, img2: IMG.heater, energy: '4 Star', warranty: '2 Years',
+  { category: 'room-heaters', sub: 'oil-filled-radiator', label: 'Oil Filled Radiator', type: 'Oil Filled Radiator', img: IMG.heater, img2: IMG.heater, energy: '4 Star', warranty: '2 Years', isComingSoon: true,
     caps: [{ v: 9, l: '9 Fin' }, { v: 11, l: '11 Fin' }],
     brands: ['Usha', 'Havells', 'Bajaj', 'Morphy Richards', 'Crompton'],
     features: ['Fin-style design', 'Thermostat control', 'Castor wheels', 'PTC option', 'Silent'] },
-  { category: 'room-heaters', sub: 'ptc-heater', label: 'PTC Heater', type: 'PTC Heater', img: IMG.heater, img2: IMG.heater, energy: '4 Star', warranty: '1 Year',
+  { category: 'room-heaters', sub: 'ptc-heater', label: 'PTC Heater', type: 'PTC Heater', img: IMG.heater, img2: IMG.heater, energy: '4 Star', warranty: '1 Year', isComingSoon: true,
     caps: [{ v: 2, l: '2000W' }],
     brands: ['Havells', 'Usha', 'Bajaj', 'Morphy Richards'],
     features: ['PTC ceramic element', 'Fast heating', 'Auto tip-over', 'Overheat protection', 'Compact'] },
-  { category: 'room-heaters', sub: 'blower-heater', label: 'Blower Heater', type: 'Blower Heater', img: IMG.heater, img2: IMG.heater, energy: '4 Star', warranty: '1 Year',
+  { category: 'room-heaters', sub: 'blower-heater', label: 'Blower Heater', type: 'Blower Heater', img: IMG.heater, img2: IMG.heater, energy: '4 Star', warranty: '1 Year', isComingSoon: true,
     caps: [{ v: 2, l: '2000W' }],
     brands: ['Usha', 'Bajaj', 'Havells', 'Crompton'],
     features: ['Powerful blower', 'Forced-air heating', 'Multiple heat settings', 'Overheat safety', 'Sturdy body'] },
-  { category: 'room-heaters', sub: 'smart-heater', label: 'Smart Heater', type: 'Smart Heater', img: IMG.heater, img2: IMG.heater, energy: '4 Star', warranty: '1 Year',
+  { category: 'room-heaters', sub: 'smart-heater', label: 'Smart Heater', type: 'Smart Heater', img: IMG.heater, img2: IMG.heater, energy: '4 Star', warranty: '1 Year', isComingSoon: true,
     caps: [{ v: 2, l: 'Smart 2000W' }],
     brands: ['Havells', 'Morphy Richards', 'Bajaj', 'Usha'],
     features: ['Wi-Fi enabled', 'App control', 'Voice compatible', 'Eco mode', 'Programmable'] },
-  { category: 'room-heaters', sub: 'industrial-heater', label: 'Industrial Heater', type: 'Industrial Heater', img: IMG.heater, img2: IMG.heater, energy: '3 Star', warranty: '1 Year',
+  { category: 'room-heaters', sub: 'industrial-heater', label: 'Industrial Heater', type: 'Industrial Heater', img: IMG.heater, img2: IMG.heater, energy: '3 Star', warranty: '1 Year', isComingSoon: true,
     caps: [{ v: 5, l: '5kW' }],
     brands: ['Bajaj', 'Usha', 'Morphy Richards'],
     features: ['High CFM', 'Industrial-grade motor', 'Tough body', 'Heavy wheels', 'Continuous duty'] },
 
   /* ===== 10. Induction Cooktops ===== */
-  { category: 'induction-cooktops', sub: 'single-induction', label: 'Single Burner', type: 'Single Burner Induction', img: IMG.induction, img2: IMG.induction, energy: '5 Star', warranty: '1 Year',
+  { category: 'induction-cooktops', sub: 'single-induction', label: 'Single Burner', type: 'Single Burner Induction', img: IMG.induction, img2: IMG.induction, energy: '5 Star', warranty: '1 Year', isComingSoon: true,
     caps: [{ v: 1200, l: '1200W' }, { v: 1600, l: '1600W' }, { v: 2000, l: '2000W' }],
     brands: ['Philips', 'Prestige', 'Pigeon', 'Havells', 'Usha', 'Bajaj', 'Lifelong'],
     features: ['Push-button controls', 'Indian menu options', 'Auto voltage regulator', 'Crystal glass top', 'Cool-touch'] },
-  { category: 'induction-cooktops', sub: 'double-induction', label: 'Double Induction', type: 'Double Induction Cooktop', img: IMG.induction, img2: IMG.induction, energy: '5 Star', warranty: '1 Year',
+  { category: 'induction-cooktops', sub: 'double-induction', label: 'Double Induction', type: 'Double Induction Cooktop', img: IMG.induction, img2: IMG.induction, energy: '5 Star', warranty: '1 Year', isComingSoon: true,
     caps: [{ v: 2, l: '2000W + 2000W' }],
     brands: ['Prestige', 'Pigeon', 'Philips', 'Havells'],
     features: ['Two burners', 'Independent controls', 'Auto timer', 'Feather-touch panel', 'Dual crystal glass'] },
-  { category: 'induction-cooktops', sub: 'infrared-cooktop', label: 'Infrared Cooktop', type: 'Infrared Cooktop', img: IMG.induction, img2: IMG.induction, energy: '4 Star', warranty: '1 Year',
+  { category: 'induction-cooktops', sub: 'infrared-cooktop', label: 'Infrared Cooktop', type: 'Infrared Cooktop', img: IMG.induction, img2: IMG.induction, energy: '4 Star', warranty: '1 Year', isComingSoon: true,
     caps: [{ v: 2, l: '2000W' }],
     brands: ['Bajaj', 'Prestige', 'Pigeon', 'Philips'],
     features: ['Any utensil', 'High-temperature', 'Cool-touch body', 'Variable heat', 'Easy clean'] },
-  { category: 'induction-cooktops', sub: 'built-in-induction', label: 'Built-in Induction', type: 'Built-in Induction', img: IMG.induction, img2: IMG.induction, energy: '5 Star', warranty: '2 Years',
+  { category: 'induction-cooktops', sub: 'built-in-induction', label: 'Built-in Induction', type: 'Built-in Induction', img: IMG.induction, img2: IMG.induction, energy: '5 Star', warranty: '2 Years', isComingSoon: true,
     caps: [{ v: 4, l: '4 Burner' }],
     brands: ['Faber', 'Elica', 'Bosch', 'Havells'],
     features: ['Built-in design', 'Vitreous ceramic top', 'Auto heat-up', 'Touch slider', 'Child lock'] },
-  { category: 'induction-cooktops', sub: 'commercial-induction', label: 'Commercial Induction', type: 'Commercial Induction', img: IMG.induction, img2: IMG.induction, energy: '4 Star', warranty: '1 Year',
+  { category: 'induction-cooktops', sub: 'commercial-induction', label: 'Commercial Induction', type: 'Commercial Induction', img: IMG.induction, img2: IMG.induction, energy: '4 Star', warranty: '1 Year', isComingSoon: true,
     caps: [{ v: 3, l: '3000W' }],
     brands: ['Bajaj', 'Prestige', 'Pigeon'],
     features: ['Restaurant-grade', 'Heavy-duty coil', 'Continuous use', 'Stainless body', 'High durability'] },
-  { category: 'induction-cooktops', sub: 'smart-induction', label: 'Smart Induction', type: 'Smart Induction', img: IMG.induction, img2: IMG.induction, energy: '5 Star', warranty: '1 Year',
+  { category: 'induction-cooktops', sub: 'smart-induction', label: 'Smart Induction', type: 'Smart Induction', img: IMG.induction, img2: IMG.induction, energy: '5 Star', warranty: '1 Year', isComingSoon: true,
     caps: [{ v: 2, l: '2000W' }],
     brands: ['Philips', 'Havells', 'Prestige', 'Bajaj'],
     features: ['App connectivity', 'Voice assistant', 'Recipe library', 'Auto weight sensing', 'IoT enabled'] },
@@ -585,19 +1328,47 @@ function buildProducts(): Product[] {
       for (const brand of brandsForCombo) {
         counter++;
         const id = `p-${String(counter).padStart(4, '0')}`;
-        const monthly = monthlyPrice(cat.category, cap.v);
-        const pricing = {
-          monthly,
-          quarterly: quarterlyFromMonthly(monthly),
-          halfYearly: halfYearlyFromMonthly(monthly),
-          yearly: yearlyFromMonthly(monthly),
-        };
+        // Rate-card products use the client's published totals verbatim;
+        // everything else falls back to the computed tier curve.
+        const rate = explicitPrice(cat.sub, cap.l);
+        const isComingSoon = Boolean(
+          cat.isComingSoon ||
+          rate?.isComingSoon ||
+          (cat.category !== 'air-conditioners' && cat.category !== 'air-coolers') ||
+          (cat.category === 'air-conditioners' && (
+            cat.sub === 'ductable-ac' ||
+            (cat.sub === 'window-ac' && cap.l === '0.75 Ton') ||
+            (cat.sub === 'split-ac' && cap.l === '3 Ton') ||
+            (cat.sub === 'tower-ac' && cap.l === '2 Ton')
+          )) ||
+          (cat.category === 'air-coolers' && cat.sub !== 'desert-cooler' && cat.sub !== 'commercial-cooler')
+        );
+
+        const monthly = rate ? rate.monthly : monthlyPrice(cat.category, cap.v);
+        const pricing = rate
+          ? {
+              monthly: rate.monthly,
+              quarterly: rate.quarterly,
+              halfYearly: rate.halfYearly,
+              yearly: rate.yearly,
+            }
+          : {
+              monthly,
+              quarterly: quarterlyFromMonthly(monthly),
+              halfYearly: halfYearlyFromMonthly(monthly),
+              yearly: yearlyFromMonthly(monthly),
+            };
+        const deposit = rate?.deposit ?? cat.deposit ?? 0;
 
         let slug = slugifyProduct(brand, `${cap.l} ${cat.label}`);
         if (seenSlugs.has(slug)) slug = `${slug}-${counter}`;
         seenSlugs.add(slug);
 
         const name = `${brand} ${cap.l} ${cat.label}`;
+        const resolvedImgs = resolveProductImage(cat.sub, cap.l);
+        const images = (cat.category === 'air-conditioners' || cat.category === 'air-coolers')
+          ? [resolvedImgs.primary, resolvedImgs.secondary]
+          : [cat.img, cat.img2];
 
         out.push({
           id,
@@ -606,9 +1377,13 @@ function buildProducts(): Product[] {
           category: cat.category as Product['category'],
           subCategory: cat.sub,
           brand,
-          images: [cat.img, cat.img2],
-          description: `${cap.l} ${cat.type} from ${brand} — reliable rental-grade appliance with warranty, charges applicable on delivery and installation, and zero deposit.`,
-          longDescription: `This ${brand} ${cap.l} ${cat.type.toLowerCase()} is curated for AC on Rent Near Me customers looking for hassle-free monthly rentals. ${cat.features.slice(0, 4).join('; ')}. Charges applicable on delivery and installation. Full warranty coverage during the rental period.`,
+          images,
+          description: isComingSoon
+            ? `${name} is coming soon to our rental collection. Currently not accepting bookings or enquiries.`
+            : `${cap.l} ${cat.type} from ${brand} — reliable rental-grade appliance with warranty, charges applicable on delivery and installation, and ${deposit > 0 ? `a refundable deposit of ₹${deposit.toLocaleString('en-IN')}.` : 'zero deposit.'}`,
+          longDescription: isComingSoon
+            ? `This product (${name}) is currently out of stock or coming soon. Enquiries and bookings are temporarily paused.`
+            : `This ${brand} ${cap.l} ${cat.type.toLowerCase()} is curated for AC on Rent Near Me customers looking for hassle-free monthly rentals. ${cat.features.slice(0, 4).join('; ')}. Charges applicable on delivery and installation. Full warranty coverage during the rental period.`,
           specifications: {
             Brand: brand,
             Type: cat.type,
@@ -618,10 +1393,21 @@ function buildProducts(): Product[] {
             Color: 'White',
           },
           pricing,
-          deposit: 0,
+          ...(rate?.daily !== undefined ? { dailyPrice: rate.daily } : {}),
+          ...(rate?.fifteenDay !== undefined ? { fifteenDayPrice: rate.fifteenDay } : {}),
+          ...(rate?.oneMonth !== undefined ? { oneMonthPrice: rate.oneMonth } : {}),
+          ...(rate?.twoMonth !== undefined ? { twoMonthPrice: rate.twoMonth } : {}),
+          ...(rate?.threeMonth !== undefined ? { threeMonthPrice: rate.threeMonth } : {}),
+          ...(rate?.fourMonth !== undefined ? { fourMonthPrice: rate.fourMonth } : {}),
+          ...(rate?.sixMonth !== undefined ? { sixMonthPrice: rate.sixMonth } : {}),
+          ...(rate?.twelveMonth !== undefined ? { twelveMonthPrice: rate.twelveMonth } : {}),
+          ...(rate?.plans !== undefined ? { plans: rate.plans } : {}),
+          ...(rate?.note ? { pricingNote: rate.note } : {}),
+          deposit,
           rating: 4.4 + ((counter * 7) % 6) * 0.1,
           reviewCount: 80 + (counter % 9) * 53,
-          inStock: true,
+          inStock: !isComingSoon,
+          isComingSoon,
           tags: [
             cat.sub.replace(/-/g, ' '),
             cap.l.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
@@ -641,6 +1427,27 @@ function buildProducts(): Product[] {
 }
 
 export const PRODUCTS: Product[] = buildProducts();
+
+/**
+ * Real floors derived from the catalog, so "starting at ₹X/month" copy can
+ * never drift away from the actual data again.
+ *
+ * `CHEAPEST_AC_RENT` deliberately covers only active AC sub-types that appear on
+ * the client rate card.
+ */
+const RATE_CARDED_AC_SUBS = new Set([
+  'split-ac', 'inverter-ac', 'window-ac', 'tower-ac', 'portable-ac', 'cassette-ac'
+]);
+
+export const CHEAPEST_RENT = Math.min(...PRODUCTS.filter((p) => !p.isComingSoon).map((p) => p.pricing.monthly));
+export const CHEAPEST_AC_RENT = Math.min(
+  ...PRODUCTS
+    .filter((p) => !p.isComingSoon && p.category === 'air-conditioners' && RATE_CARDED_AC_SUBS.has(p.subCategory))
+    .map((p) => p.pricing.monthly)
+);
+
+/** Indian digit grouping, e.g. 4500 -> "4,500". */
+const inr = (n: number) => n.toLocaleString('en-IN');
 
 
 export const SERVICES: Service[] = [
@@ -702,8 +1509,8 @@ export const SERVICES: Service[] = [
     subCategory: 'gas-refill',
     description: 'AC gas refill with leak detection - R22, R32, R410A.',
     longDescription:
-      'Restore your AC\'s cooling performance with our professional gas refill service. Includes comprehensive leak detection, pressure testing, and use of genuine refrigerants (R-22, R-32, R-410A).',
-    startingPrice: 1499,
+      'Restore your AC\'s cooling performance with our professional gas refill service. Includes comprehensive leak detection, pressure testing, and use of genuine refrigerants (R-22 ₹2,499, R-32 & R-410A ₹2,849).',
+    startingPrice: 2499,
     images: [
       '/images/newproductimages/ac-gas-refill.jpeg',
     ],
@@ -721,26 +1528,26 @@ export const SERVICES: Service[] = [
   },
   {
     id: 'svc-004',
-    slug: 'ac-deep-cleaning',
-    name: 'AC Deep Cleaning Service',
+    slug: 'ac-water-leakage',
+    name: 'AC Water Leakage Problem Repair',
     category: 'ac',
-    subCategory: 'deep-cleaning',
-    description: 'Complete jet-wash cleaning for split & window AC.',
+    subCategory: 'water-leakage',
+    description: 'Expert diagnosis and repair for AC water leakage & drain line blocks (₹349).',
     longDescription:
-      'Restore cooling efficiency and improve air quality with our deep cleaning service. Includes complete disassembly, jet washing of coils, blower, and filters, plus anti-bacterial spray treatment.',
-    startingPrice: 499,
+      'Restore cooling efficiency and resolve water leakage issues with our professional technician visit. Includes thorough inspection of indoor unit drain tray, drainage pipe blockage removal, leveling check, and cooling coil cleaning.',
+    startingPrice: 349,
     images: [
       '/images/newproductimages/ac-deep-clean.jpeg',
     ],
     features: [
-      'Complete disassembly',
-      'High-pressure jet washing',
-      'Anti-bacterial treatment',
-      'Filter cleaning/replacement',
-      'Improves cooling by up to 30%',
+      'Indoor unit drain tray unclogging',
+      'Drainage pipe flushing & leak fix',
+      'Anti-bacterial treatment & jet wash',
+      'Filter cleaning included',
+      '30-day service warranty',
     ],
-    duration: '60-90 minutes',
-    warranty: '14 days',
+    duration: '45-60 minutes',
+    warranty: '30 days',
     rating: 4.8,
     reviewCount: 923,
   },
@@ -750,19 +1557,20 @@ export const SERVICES: Service[] = [
     name: 'AC Annual Maintenance Contract (AMC)',
     category: 'ac',
     subCategory: 'amc',
-    description: 'Yearly AMC - unlimited service calls + free gas top-up.',
+    description: 'Yearly AMC for Home & Commercial ACs — unlimited service calls + free gas top-up (Starting ₹4,750).',
     longDescription:
-      'Get complete peace of mind with our Annual Maintenance Contract. Includes 4 scheduled services, unlimited breakdown calls, free gas top-up once a year, and priority service. Best value for AC owners.',
-    startingPrice: 2499,
+      'Get complete peace of mind with our 1-year AC Annual Maintenance Contract (AMC). Rates: 1 Ton Home AC: ₹4,750, 1.5 Ton Home AC: ₹5,750, 2 Ton Home AC: ₹6,750. For commercial, industrial, or multi-unit setups, contact our team directly.',
+    startingPrice: 4750,
     images: [
       '/images/newproductimages/ac-annual-maintainace.jpeg',
     ],
     features: [
-      '4 scheduled services per year',
-      'Unlimited breakdown visits',
-      'Free gas top-up (1 time)',
-      'Priority same-day service',
-      'Up to 20% off on parts',
+      '1 Ton AC Home: ₹4,750 / year (Qty 1)',
+      '1.5 Ton AC Home: ₹5,750 / year (Qty 1)',
+      '2 Ton AC Home: ₹6,750 / year (Qty 1)',
+      'Commercial & Industrial: Contact our team',
+      'Unlimited breakdown visits & free gas top-up (1 time)',
+      'Priority same-day service & genuine parts',
     ],
     duration: '12 months',
     warranty: 'Full year',
@@ -771,6 +1579,7 @@ export const SERVICES: Service[] = [
   },
   {
     id: 'svc-006',
+    isComingSoon: true,
     slug: 'fridge-repair',
     name: 'Fridge Repair Service',
     category: 'fridge',
@@ -796,6 +1605,7 @@ export const SERVICES: Service[] = [
   },
   {
     id: 'svc-007',
+    isComingSoon: true,
     slug: 'fridge-gas-refill',
     name: 'Fridge Gas Refill',
     category: 'fridge',
@@ -821,6 +1631,7 @@ export const SERVICES: Service[] = [
   },
   {
     id: 'svc-008',
+    isComingSoon: true,
     slug: 'fridge-deep-cleaning',
     name: 'Fridge Deep Cleaning',
     category: 'fridge',
@@ -848,6 +1659,7 @@ export const SERVICES: Service[] = [
   /* ===== Air Coolers ===== */
   {
     id: 'svc-clr-001',
+    isComingSoon: true,
     slug: 'air-cooler-repair',
     name: 'Air Cooler Repair Service',
     category: 'air-coolers',
@@ -871,6 +1683,7 @@ export const SERVICES: Service[] = [
   },
   {
     id: 'svc-clr-002',
+    isComingSoon: true,
     slug: 'air-cooler-deep-cleaning',
     name: 'Air Cooler Deep Cleaning Service',
     category: 'air-coolers',
@@ -896,6 +1709,7 @@ export const SERVICES: Service[] = [
   /* ===== Washing Machines ===== */
   {
     id: 'svc-wm-001',
+    isComingSoon: true,
     slug: 'washing-machine-repair',
     name: 'Washing Machine Repair Service',
     category: 'washing-machines',
@@ -919,6 +1733,7 @@ export const SERVICES: Service[] = [
   },
   {
     id: 'svc-wm-002',
+    isComingSoon: true,
     slug: 'washing-machine-deep-cleaning',
     name: 'Washing Machine Deep Cleaning',
     category: 'washing-machines',
@@ -942,6 +1757,7 @@ export const SERVICES: Service[] = [
   },
   {
     id: 'svc-wm-003',
+    isComingSoon: true,
     slug: 'washing-machine-installation',
     name: 'Washing Machine Installation',
     category: 'washing-machines',
@@ -967,6 +1783,7 @@ export const SERVICES: Service[] = [
   /* ===== Inverters ===== */
   {
     id: 'svc-inv-001',
+    isComingSoon: true,
     slug: 'inverter-repair',
     name: 'Inverter Repair Service',
     category: 'inverters',
@@ -990,6 +1807,7 @@ export const SERVICES: Service[] = [
   },
   {
     id: 'svc-inv-002',
+    isComingSoon: true,
     slug: 'inverter-installation',
     name: 'Inverter Installation Service',
     category: 'inverters',
@@ -1013,6 +1831,7 @@ export const SERVICES: Service[] = [
   },
   {
     id: 'svc-inv-003',
+    isComingSoon: true,
     slug: 'inverter-battery-replacement',
     name: 'Inverter Battery Replacement',
     category: 'inverters',
@@ -1038,6 +1857,7 @@ export const SERVICES: Service[] = [
   /* ===== Geysers ===== */
   {
     id: 'svc-gy-001',
+    isComingSoon: true,
     slug: 'geyser-repair',
     name: 'Geyser Repair Service',
     category: 'geysers',
@@ -1061,6 +1881,7 @@ export const SERVICES: Service[] = [
   },
   {
     id: 'svc-gy-002',
+    isComingSoon: true,
     slug: 'geyser-installation',
     name: 'Geyser Installation Service',
     category: 'geysers',
@@ -1084,6 +1905,7 @@ export const SERVICES: Service[] = [
   },
   {
     id: 'svc-gy-003',
+    isComingSoon: true,
     slug: 'geyser-descaling',
     name: 'Geyser Descaling Service',
     category: 'geysers',
@@ -1109,6 +1931,7 @@ export const SERVICES: Service[] = [
   /* ===== Water Purifiers ===== */
   {
     id: 'svc-wp-001',
+    isComingSoon: true,
     slug: 'water-purifier-filter-change',
     name: 'Water Purifier Filter Change',
     category: 'water-purifiers',
@@ -1132,6 +1955,7 @@ export const SERVICES: Service[] = [
   },
   {
     id: 'svc-wp-002',
+    isComingSoon: true,
     slug: 'water-purifier-repair',
     name: 'Water Purifier Repair',
     category: 'water-purifiers',
@@ -1155,6 +1979,7 @@ export const SERVICES: Service[] = [
   },
   {
     id: 'svc-wp-003',
+    isComingSoon: true,
     slug: 'water-purifier-installation',
     name: 'Water Purifier Installation',
     category: 'water-purifiers',
@@ -1180,6 +2005,7 @@ export const SERVICES: Service[] = [
   /* ===== Microwave & Ovens ===== */
   {
     id: 'svc-mw-001',
+    isComingSoon: true,
     slug: 'microwave-repair',
     name: 'Microwave & Oven Repair',
     category: 'microwaves-ovens',
@@ -1203,6 +2029,7 @@ export const SERVICES: Service[] = [
   },
   {
     id: 'svc-mw-002',
+    isComingSoon: true,
     slug: 'microwave-deep-cleaning',
     name: 'Microwave Deep Cleaning',
     category: 'microwaves-ovens',
@@ -1228,6 +2055,7 @@ export const SERVICES: Service[] = [
   /* ===== Room Heaters ===== */
   {
     id: 'svc-rh-001',
+    isComingSoon: true,
     slug: 'room-heater-repair',
     name: 'Room Heater Repair',
     category: 'room-heaters',
@@ -1251,6 +2079,7 @@ export const SERVICES: Service[] = [
   },
   {
     id: 'svc-rh-002',
+    isComingSoon: true,
     slug: 'room-heater-servicing',
     name: 'Room Heater Servicing',
     category: 'room-heaters',
@@ -1276,6 +2105,7 @@ export const SERVICES: Service[] = [
   /* ===== Induction Cooktops ===== */
   {
     id: 'svc-ic-001',
+    isComingSoon: true,
     slug: 'induction-repair',
     name: 'Induction Cooktop Repair',
     category: 'induction-cooktops',
@@ -1299,6 +2129,7 @@ export const SERVICES: Service[] = [
   },
   {
     id: 'svc-ic-002',
+    isComingSoon: true,
     slug: 'induction-servicing',
     name: 'Induction Cooktop Servicing',
     category: 'induction-cooktops',
@@ -1401,7 +2232,7 @@ export const FAQS: FAQ[] = [
     id: 'faq-002',
     question: 'Is there a security deposit?',
     answer:
-      'No! All our products come with zero deposit rental options. You only pay the monthly rent - no hidden charges, no security deposits.',
+      'Air conditioners are available on zero deposit. Refrigerators and fully automatic washing machines carry a refundable deposit of ₹2,000, fully refunded once the appliance is returned in good condition. Delivery and installation charges are extra.',
     category: 'rental',
   },
   {
@@ -1593,6 +2424,7 @@ export function getEnquiryTaxonomy(): EnquiryTaxonomy {
   const rentProductMap: Record<string, Set<string>> = {};
 
   for (const p of PRODUCTS) {
+    if (p.isComingSoon) continue;
     const sub = p.subCategory;
     if (!rentSubMap[sub]) rentSubMap[sub] = new Set();
     const key = sub;
@@ -1604,6 +2436,7 @@ export function getEnquiryTaxonomy(): EnquiryTaxonomy {
   const serviceProductMap: Record<string, Set<string>> = {};
 
   for (const s of SERVICES) {
+    if (s.isComingSoon) continue;
     const sub = s.subCategory;
     if (!serviceSubMap[sub]) serviceSubMap[sub] = new Set();
     const key = sub;

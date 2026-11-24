@@ -58,10 +58,9 @@ export const POPULAR_PRODUCT_IDS: string[] = [
 export const POPULAR_SERVICE_IDS: string[] = [
   'svc-001',
   'svc-002',
-  'svc-004',
-  'svc-006',
   'svc-003',
-  'svc-008',
+  'svc-004',
+  'svc-005',
 ];
 
 /**
@@ -85,7 +84,7 @@ export function getFeaturedProducts(
   for (const id of POPULAR_PRODUCT_IDS) {
     if (picked.length >= limit) break;
     const product = byId.get(id);
-    if (product && !pickedIds.has(product.id)) {
+    if (product && !product.isComingSoon && !pickedIds.has(product.id)) {
       picked.push(product);
       pickedIds.add(product.id);
     }
@@ -93,9 +92,9 @@ export function getFeaturedProducts(
 
   // Phase 2: fill the rest with top-rated items we haven't shown yet.
   if (picked.length < limit) {
-    const sorted = [...PRODUCTS].sort(
-      (a, b) => b.rating * b.reviewCount - a.rating * a.reviewCount
-    );
+    const sorted = [...PRODUCTS]
+      .filter((p) => !p.isComingSoon)
+      .sort((a, b) => b.rating * b.reviewCount - a.rating * a.reviewCount);
     for (const product of sorted) {
       if (picked.length >= limit) break;
       if (!pickedIds.has(product.id)) {
@@ -122,16 +121,18 @@ export function getFeaturedServices(
   for (const id of POPULAR_SERVICE_IDS) {
     if (picked.length >= limit) break;
     const service = byId.get(id);
-    if (service && !pickedIds.has(service.id)) {
+    if (service && !service.isComingSoon && !pickedIds.has(service.id)) {
       picked.push(service);
       pickedIds.add(service.id);
     }
   }
 
   if (picked.length < limit) {
-    const sorted = [...SERVICES].sort(
-      (a, b) => b.rating * b.reviewCount - a.rating * a.reviewCount
-    );
+    const sorted = [...SERVICES]
+      .filter((s) => !s.isComingSoon)
+      .sort(
+        (a, b) => b.rating * b.reviewCount - a.rating * a.reviewCount
+      );
     for (const service of sorted) {
       if (picked.length >= limit) break;
       if (!pickedIds.has(service.id)) {

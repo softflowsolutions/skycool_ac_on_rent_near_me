@@ -11,7 +11,7 @@ export function CTASection() {
           Beat the Heat. Rent Today.
         </h2>
         <p className="text-gray-300 text-sm sm:text-base lg:text-lg mb-6 lg:mb-8 max-w-2xl mx-auto leading-relaxed">
-          Get your AC or Fridge delivered in 4 hours. Zero deposit. Charges applicable on delivery and installation. 24/7 support.
+          Get your AC or Fridge delivered in 4 hours. Zero deposit on ACs, refundable ₹2,000 on fridges & washers. Charges applicable on delivery and installation. 24/7 support.
         </p>
 
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -31,7 +31,7 @@ export function CTASection() {
           </a>
           <a
             href={generateWhatsAppLink(
-              `Hi AC on Rent Near Me! I'd like to know more about your AC rental plans.`,
+              `Hi ${SITE_CONFIG.name}! I'd like to know more about your AC rental plans.`,
               SITE_CONFIG.whatsapp
             )}
             target="_blank"

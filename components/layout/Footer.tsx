@@ -80,7 +80,7 @@ export function Footer() {
             </Link>
             <p className="text-sm text-gray-600 mb-6 leading-relaxed">
               India&apos;s most trusted AC & Fridge rental and service platform.
-              Affordable monthly rentals starting at ₹599/month with charges applicable on
+              Affordable monthly rentals starting at ₹225/month with charges applicable on
               delivery and installation across 15+ cities.
             </p>
           </div>

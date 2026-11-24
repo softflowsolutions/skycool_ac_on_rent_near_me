@@ -47,7 +47,13 @@ export function ProductJsonLd({ product }: { product: Product }) {
     brand: { '@type': 'Brand', name: product.brand },
     offers: {
       '@type': 'AggregateOffer',
-      lowPrice: product.pricing.monthly,
+      // Day-hire products (Portable / Tower AC) are cheaper per hire than their
+      // monthly rate, so the day rate is the real floor.
+      lowPrice: Math.min(
+        product.pricing.monthly,
+        product.dailyPrice ?? Infinity,
+        product.fifteenDayPrice ?? Infinity
+      ),
       highPrice: product.pricing.yearly,
       priceCurrency: 'INR',
       availability: product.inStock

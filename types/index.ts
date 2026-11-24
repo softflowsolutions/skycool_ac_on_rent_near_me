@@ -1,3 +1,11 @@
+export interface ProductPlan {
+  key: string;
+  label: string;
+  price: number;
+  days: number;
+  isPopular?: boolean;
+}
+
 export interface Product {
   id: string;
   slug: string;
@@ -15,10 +23,32 @@ export interface Product {
     halfYearly: number;
     yearly: number;
   };
+  /** Day-based hire rate (Portable AC, Tower AC, Coolers). Absent for monthly-only items. */
+  dailyPrice?: number;
+  /** 15-day hire rate. Absent otherwise. */
+  fifteenDayPrice?: number;
+  /** 1-month hire rate (Tower AC, Cassette AC, Coolers). */
+  oneMonthPrice?: number;
+  /** 2-month hire rate (Tower AC, Cassette AC). */
+  twoMonthPrice?: number;
+  /** 3-month hire rate (Tower AC, Cassette AC). */
+  threeMonthPrice?: number;
+  /** 4-month package rate (Window AC, Split AC, Portable AC, Coolers). */
+  fourMonthPrice?: number;
+  /** 6-month package rate. */
+  sixMonthPrice?: number;
+  /** 12-month package rate. */
+  twelveMonthPrice?: number;
+  /** Explicit package plans configured from client sheet. */
+  plans?: ProductPlan[];
+  /** Short note rendered under the plan table, e.g. "Transport extra". */
+  pricingNote?: string;
   deposit: number;
   rating: number;
   reviewCount: number;
   inStock: boolean;
+  /** Marked "Coming Soon" when not in active sheet or stock. */
+  isComingSoon?: boolean;
   tags: string[];
   features: string[];
   energyRating: string;
@@ -84,6 +114,8 @@ export interface Service {
   warranty: string;
   rating: number;
   reviewCount: number;
+  /** Marked "Coming Soon" when not present in the active client sheet. */
+  isComingSoon?: boolean;
 }
 
 export interface Testimonial {
